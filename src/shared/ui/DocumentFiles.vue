@@ -5,6 +5,7 @@ import { requestFile } from "@/shared/api";
 import { apiBase } from "@/shared/config";
 import Modal from "./Modal.vue";
 const props = defineProps({
+  attachment: { type: String, default: "" },
   path: { type: String, required: true },
   number: { type: String, required: true },
 });
@@ -16,6 +17,7 @@ const busy = ref(""),
   saveLink = ref(null);
 let active = true;
 const types = {
+  attachment: "application/octet-stream",
   pdf: "application/pdf",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
@@ -38,7 +40,7 @@ async function load(ext, show = false) {
     clear();
     ready.value = {
       url: URL.createObjectURL(blob),
-      name: `${props.number}.${ext}`,
+      name: ext === "attachment" ? props.attachment : `${props.number}.${ext}`,
       ext,
     };
     if (show) preview.value = true;
@@ -64,19 +66,20 @@ onBeforeUnmount(() => {
         type="button"
         class="secondary"
         :disabled="!!busy"
+        v-if="!attachment"
         @click="load('pdf', true)"
       >
         {{ t("common.accounting.preview") }}
       </button>
       <button
-        v-for="ext in ['pdf', 'xlsx']"
+        v-for="ext in attachment ? ['attachment'] : ['pdf', 'xlsx']"
         :key="ext"
         type="button"
         class="secondary"
         :disabled="!!busy"
         @click="load(ext)"
       >
-        {{ ext.toUpperCase() }}
+        {{ attachment || ext.toUpperCase() }}
       </button>
     </div>
     <p v-if="busy" role="status">{{ t("common.accounting.fileLoading") }}</p>
@@ -84,9 +87,11 @@ onBeforeUnmount(() => {
     <div v-if="ready" class="file-ready" role="status">
       <span>{{ t("common.accounting.fileReady") }}</span>
       <a ref="saveLink" :href="ready.url" :download="ready.name">{{
-        t("common.accounting.downloadFile", { format: ready.ext.toUpperCase() })
+        t("common.accounting.downloadFile", {
+          format: attachment || ready.ext.toUpperCase(),
+        })
       }}</a>
-      <a :href="ready.url" target="_blank" rel="noopener">{{
+      <a v-if="!attachment" :href="ready.url" target="_blank" rel="noopener">{{
         t("common.accounting.openFile")
       }}</a>
     </div>
@@ -102,9 +107,13 @@ onBeforeUnmount(() => {
           t("common.accounting.downloadFile", { format: "PDF" })
         }}</a>
         ·
-        <a :href="ready.url" target="_blank" rel="noopener">{{
-          t("common.accounting.openFile")
-        }}</a>
+        <a
+          v-if="!attachment"
+          :href="ready.url"
+          target="_blank"
+          rel="noopener"
+          >{{ t("common.accounting.openFile") }}</a
+        >
       </p>
       <iframe :src="ready.url" :title="number" class="pdf-preview" />
     </Modal>

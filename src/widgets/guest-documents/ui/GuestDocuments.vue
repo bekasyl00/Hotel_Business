@@ -27,9 +27,10 @@ function signIn() {
 }
 async function load() {
   if (!active) return;
-  const query = typeof route.query.booking === "string"
-    ? `?${new URLSearchParams({ bookingId: route.query.booking })}`
-    : "";
+  const query =
+    typeof route.query.booking === "string"
+      ? `?${new URLSearchParams({ bookingId: route.query.booking })}`
+      : "";
   if (pendingQuery === query) return;
   pendingQuery = query;
   const run = ++generation;
@@ -89,7 +90,9 @@ onBeforeUnmount(() => {
     :aria-busy="loading"
   >
     <div class="documents-toolbar">
-      <RouterLink v-if="route.query.booking" to="/documents">{{ t("documents.title") }}</RouterLink>
+      <RouterLink v-if="route.query.booking" to="/documents">{{
+        t("documents.title")
+      }}</RouterLink>
       <button
         type="button"
         class="secondary documents-refresh"
@@ -138,7 +141,7 @@ onBeforeUnmount(() => {
     <ul v-else class="documents-list">
       <li v-for="doc in documents" :key="doc.id" class="document-card">
         <div class="document-heading">
-          <h2>{{ t(`common.accounting.kinds.${doc.kind}`) }}</h2>
+          <h2>{{ doc.title || t(`common.accounting.kinds.${doc.kind}`) }}</h2>
           <span v-if="doc.releasedAt" class="document-date">{{
             dateLabel(doc.releasedAt)
           }}</span>
@@ -153,8 +156,13 @@ onBeforeUnmount(() => {
         <RouterLink
           class="document-booking-link"
           :to="{ path: '/bookings', query: { booking: doc.bookingId } }"
-        >{{ t("documents.openBooking") }}</RouterLink>
-        <DocumentFiles :path="`/my-documents/${doc.id}`" :number="doc.number" />
+          >{{ t("documents.openBooking") }}</RouterLink
+        >
+        <DocumentFiles
+          :path="`/my-documents/${doc.id}`"
+          :number="doc.number"
+          :attachment="doc.attachmentName"
+        />
       </li>
     </ul>
   </section>

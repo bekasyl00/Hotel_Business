@@ -297,12 +297,15 @@ class AccountingDocument(Record):
         Booking, on_delete=models.PROTECT, related_name="accounting_documents"
     )
     kind = models.CharField(
-        max_length=16, choices=[(k, k) for k in ["invoice", "act", "cash_order"]]
+        max_length=16, choices=[(k, k) for k in ["invoice", "act", "cash_order", "custom"]]
     )
     state = models.CharField(
         max_length=16, default="draft", choices=[(k, k) for k in ["draft", "released", "voided"]]
     )
     number = models.CharField(max_length=40)
+    title = models.CharField(max_length=160, blank=True, default="")
+    attachment_name = models.CharField(max_length=180, blank=True, default="")
+    attachment_ciphertext = models.BinaryField(null=True, editable=False)
     snapshot = models.JSONField(default=dict)
     created_by = models.ForeignKey("booking.User", on_delete=models.PROTECT)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -313,7 +316,7 @@ class AccountingDocument(Record):
         constraints = [
             models.UniqueConstraint(
                 fields=["booking", "kind"],
-                condition=~Q(state="voided"),
+                condition=~Q(state="voided") & ~Q(kind="custom"),
                 name="one_active_accounting_document",
             ),
         ]

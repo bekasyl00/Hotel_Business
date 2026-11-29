@@ -257,6 +257,7 @@
     "guestHint": "Documents are available after actual checkout and delivery by a resort employee.",
     "demoHint": "Document preparation and downloads require the Django API.",
     "kinds": {
+      "custom": "Other document",
       "invoice": "Invoice",
       "act": "Service acceptance act",
       "cash_order": "Cash receipt order"
@@ -561,6 +562,14 @@
     "bookingTitle": "Booking documents",
     "loading": "Loading documents…",
     "checkoutRequired": "Documents can be sent after actual checkout is recorded. Resident details can be saved beforehand.",
+    "withdrawnFiles": "Withdrawn documents ({count})",
+    "replaceFile": "Update guest copy",
+    "deleteFile": "Delete document",
+    "reviewTemplate": "Review the template before sending. Download the XLSX to edit it.",
+    "fileTitle": "Document title",
+    "attachFile": "Attach a file · up to 4 MB",
+    "saveFile": "Save changes",
+    "fileLimit": "Choose a non-empty file up to 4 MB.",
     "releaseRequirements": "Before sending, check all resident details, the payer, resort company details and payment. The server will validate document readiness.",
     "saveGuestsFirst": "Save the changes to resident details first.",
     "prepareKind": "Prepare: {kind}",

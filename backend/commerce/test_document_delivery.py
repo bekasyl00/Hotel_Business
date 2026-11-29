@@ -4,6 +4,7 @@ import uuid
 from datetime import timedelta
 
 from django.contrib.auth.hashers import make_password
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -120,6 +121,104 @@ class OwnedDocumentDeliveryTests(TestCase):
                 download = client.get(f"{prefix}/my-documents/{doc['id']}/{kind}/download")
                 self.assertEqual(download.status_code, 200, download.content[:80])
                 self.assertTrue(download.content.startswith(signature))
+
+    def test_edit_attach_and_download_exact_released_file(self):
+        doc = self.prepare()
+        edit = f"/api/accounting/documents/{doc['id']}/attachment"
+        content = b"Updated by the resort"
+        body = {
+            "version": doc["version"],
+            "title": "Edited act",
+            "file": SimpleUploadedFile("edited.docx", content),
+        }
+        saved = self.staff.post(edit, body, format="multipart", HTTP_X_CSRFTOKEN=self.csrf)
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertEqual(saved.json()["attachmentName"], "edited.docx")
+        self.assertEqual(saved.json()["title"], "Edited act")
+        self.assertEqual(
+            self.write(edit, {"version": doc["version"], "title": "stale"}).status_code, 409
+        )
+        guest = self.login(native=True)
+        path = f"/api/v1/my-documents/{doc['id']}"
+        self.assertEqual(guest.get(path + "/attachment/download").status_code, 404)
+        self.release(saved.json())
+        self.assertEqual(guest.get(path + "/attachment/download").content, content)
+        self.assertEqual(guest.get(path + "/pdf/download").status_code, 404)
+        self.assertEqual(
+            self.write(
+                edit, {"version": saved.json()["version"] + 1, "title": "change"}
+            ).status_code,
+            409,
+        )
+
+    def test_manager_replaces_then_recalls_released_guest_copy(self):
+        doc = self.release(self.prepare())
+        guest = self.login()
+        base = "/api/accounting/documents/" + doc["id"]
+        replacement = self.staff.post(
+            base + "/replace",
+            {
+                "version": doc["version"],
+                "title": "Revised",
+                "file": SimpleUploadedFile("new.txt", b"revision"),
+            },
+            format="multipart",
+            HTTP_X_CSRFTOKEN=self.csrf,
+        )
+        self.assertEqual(replacement.status_code, 200, replacement.content)
+        current = replacement.json()
+        self.assertNotEqual(current["id"], doc["id"])
+        self.assertEqual([r["title"] for r in guest.get("/api/my-documents").json()], ["Revised"])
+        self.assertEqual(guest.get(f"/api/my-documents/{doc['id']}/pdf/download").status_code, 404)
+        url = f"/api/my-documents/{current['id']}/attachment/download"
+        self.assertEqual(guest.get(url).content, b"revision")
+        recalled = self.write(
+            f"/api/accounting/documents/{current['id']}/void", {"version": current["version"]}
+        )
+        self.assertEqual(recalled.status_code, 200)
+        self.assertEqual(guest.get(url).status_code, 404)
+        self.assertEqual(guest.get("/api/my-documents").json(), [])
+
+    def test_automatic_delivery_uses_saved_attachment_and_respects_recall(self):
+        company = AccountingCompany.objects.get(resort=self.resort)
+        company.details["documentDelivery"] = "automatic"
+        company.save()
+        doc = self.prepare()
+        base = "/api/accounting/documents/" + doc["id"]
+        result = self.staff.post(
+            base + "/attachment",
+            {"version": doc["version"], "file": SimpleUploadedFile("reviewed.txt", b"approved")},
+            format="multipart",
+            HTTP_X_CSRFTOKEN=self.csrf,
+        )
+        self.assertEqual(result.status_code, 200, result.content)
+        prepare_after_stay(self.booking, self.manager)
+        guest = self.login()
+        self.assertEqual(
+            guest.get(f"/api/my-documents/{doc['id']}/attachment/download").content, b"approved"
+        )
+        current = AccountingDocument.objects.get(pk=doc["id"])
+        self.assertEqual(self.write(base + "/void", {"version": current.version}).status_code, 200)
+        prepare_after_stay(self.booking, self.manager)
+        self.assertFalse(
+            AccountingDocument.objects.filter(
+                booking=self.booking, kind="act", state="released"
+            ).exists()
+        )
+
+    def test_custom_needs_attachment_and_checks_size(self):
+        prepared = self.write(
+            "/api/accounting/documents", {"bookingId": self.booking.pk, "kind": "custom"}
+        )
+        self.assertEqual(prepared.status_code, 201, prepared.content)
+        base = "/api/accounting/documents/" + prepared.json()["id"]
+        version = prepared.json()["version"]
+        self.assertEqual(self.write(base + "/release", {"version": version}).status_code, 409)
+        body = {"version": version, "file": SimpleUploadedFile("large.txt", b"x" * 4_000_001)}
+        response = self.staff.post(
+            base + "/attachment", body, format="multipart", HTTP_X_CSRFTOKEN=self.csrf
+        )
+        self.assertEqual(response.status_code, 422, response.content)
 
     def test_anonymous_legacy_owner_and_invalid_native_credentials_do_not_grant_document_access(
         self,

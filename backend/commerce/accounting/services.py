@@ -13,7 +13,7 @@ from booking.models import Audit, Resort
 from commerce.models import AccountingCompany, AccountingDocument, AccountingSequence
 from commerce.services import booking_payment_data
 
-KINDS = ("invoice", "act", "cash_order")
+KINDS = ("invoice", "act", "cash_order", "custom")
 
 
 def require_accountant(user, resort_id=None):
@@ -120,6 +120,8 @@ def document_data(doc):
         "kind": doc.kind,
         "state": doc.state,
         "number": doc.number,
+        "title": doc.title,
+        "attachmentName": doc.attachment_name,
         "version": doc.version,
         "guest": doc.snapshot.get("guest", ""),
         "amount": doc.snapshot.get("amount", 0),
@@ -204,18 +206,19 @@ def prepare_document(booking, kind, user):
     if kind not in KINDS:
         raise Problem("Неизвестный шаблон.")
     Resort.objects.select_for_update().get(pk=booking.resort_id)
-    existing = (
-        AccountingDocument.objects.filter(booking=booking, kind=kind)
-        .exclude(state="voided")
-        .first()
+    candidates = AccountingDocument.objects.filter(booking=booking, kind=kind).exclude(
+        state="voided"
     )
+    if kind == "custom":
+        candidates = candidates.filter(state="draft")
+    existing = candidates.defer("attachment_ciphertext").first()
     if existing:
         return existing
     year = timezone.now().astimezone(ZoneInfo(booking.resort.time_zone)).year
     sequence, _ = AccountingSequence.objects.get_or_create(
         resort=booking.resort, year=year, kind=kind
     )
-    number = f"{ {'invoice': 'SF', 'act': 'ACT', 'cash_order': 'PKO'}[kind] }-{year}-{sequence.next_value:06d}"
+    number = f"{ {'invoice': 'SF', 'act': 'ACT', 'cash_order': 'PKO', 'custom': 'DOC'}[kind] }-{year}-{sequence.next_value:06d}"
     sequence.next_value += 1
     sequence.save(update_fields=["next_value"])
     doc = AccountingDocument.objects.create(
@@ -231,7 +234,18 @@ def prepare_document(booking, kind, user):
 
 def prepare_after_stay(booking, user):
     automatic = company_data(booking.resort)["documentDelivery"] == "automatic"
-    for kind in ("invoice", "act"):
+    kinds = ["invoice", "act"]
+    if (
+        automatic
+        and AccountingDocument.objects.filter(booking=booking, kind="custom", state="draft")
+        .exclude(attachment_name="")
+        .exists()
+    ):
+        kinds.append("custom")
+    for kind in kinds:
+        history = AccountingDocument.objects.filter(booking=booking, kind=kind)
+        if history.filter(state="voided").exists() and not history.exclude(state="voided").exists():
+            continue
         try:
             doc = prepare_document(booking, kind, user)
             if automatic and doc.state == "draft":
@@ -308,12 +322,55 @@ def release_document(doc, user):
     doc.booking.refresh_from_db()
     if doc.state != "draft":
         raise Problem("Опубликованный документ неизменяем; отмените и создайте новый.", 409)
+    if doc.kind == "custom" and not doc.attachment_name:
+        raise Problem("Прикрепите файл перед отправкой.", 409)
     validate_release(doc)
     doc.snapshot = snapshot(doc.booking, doc.number)
     doc.state, doc.released_at = "released", timezone.now()
     doc.version += 1
     doc.save()
     audit_document(doc, user, "release")
+    return document_data(doc)
+
+
+def update_attachment(doc, request, *, replace=False):
+    from .private_data import cipher
+
+    if doc.state != ("released" if replace else "draft"):
+        raise Problem("Состояние документа изменилось. Обновите страницу.", 409)
+    version = serializers.IntegerField(min_value=1).run_validation(request.data.get("version"))
+    version_check(doc, {"version": version})
+    title = serializers.CharField(max_length=160, allow_blank=True).run_validation(
+        request.data.get("title", doc.title)
+    )
+    if replace:
+        original = doc
+        original.state, original.voided_at = "voided", timezone.now()
+        original.version += 1
+        original.save(update_fields=["state", "voided_at", "version"])
+        audit_document(original, request.user, "supersede")
+        doc = AccountingDocument.objects.create(
+            booking=original.booking,
+            kind=original.kind,
+            number=original.number,
+            title=original.title,
+            attachment_name=original.attachment_name,
+            attachment_ciphertext=original.attachment_ciphertext,
+            snapshot=original.snapshot,
+            created_by=request.user,
+        )
+    upload = request.FILES.get("file")
+    if upload is not None:
+        if not 0 < upload.size <= 4_000_000:
+            raise Problem("Выберите непустой файл размером до 4 МБ.", 400)
+        doc.attachment_name = serializers.CharField(max_length=180).run_validation(upload.name)
+        doc.attachment_ciphertext = cipher().encrypt(upload.read())
+    doc.title = title
+    doc.version += 1
+    doc.save()
+    audit_document(doc, request.user, "edit_attachment")
+    if replace:
+        return release_document(doc, request.user)
     return document_data(doc)
 
 
@@ -325,8 +382,11 @@ def change_document(request, pk, action):
         booking__resort__in=document_resorts_for(request.user),
     )
     require_document_staff(request.user, doc.booking.resort_id)
+    Resort.objects.select_for_update().get(pk=doc.booking.resort_id)
     doc.refresh_from_db()
     doc.booking.refresh_from_db()
+    if action in ("attachment", "replace"):
+        return update_attachment(doc, request, replace=action == "replace")
     if set(request.data) != {"version"}:
         raise Problem("Передайте только версию документа.")
     version_check(doc, request.data)

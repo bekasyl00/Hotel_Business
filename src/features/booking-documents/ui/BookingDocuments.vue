@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch, onBeforeUnmount } from "vue";
+import { computed, ref, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import { request } from "@/shared/api";
 import { isDemo } from "@/shared/config";
@@ -18,11 +18,40 @@ const documents = ref([]),
   loading = ref(false),
   busy = ref(false),
   notice = ref("");
+const changed = ref({});
+const showWithdrawn = ref(false);
+const withdrawn = computed(() =>
+  documents.value.filter((doc) => doc.state === "voided"),
+);
+const visibleDocuments = computed(() =>
+  showWithdrawn.value
+    ? documents.value
+    : documents.value.filter((doc) => doc.state !== "voided"),
+);
 let generation = 0;
+function saveAttachment(doc, form) {
+  const data = new FormData(form);
+  const file = data.get("file");
+  if (!file?.name) data.delete("file");
+  else if (!file.size || file.size > 4_000_000) {
+    error.value = t("common.staffDocuments.fileLimit");
+    return;
+  }
+  data.set("version", String(doc.version));
+  const replace = doc.state === "released";
+  return mutate(
+    `/accounting/documents/${encodeURIComponent(doc.id)}/${replace ? "replace" : "attachment"}`,
+    data,
+    replace,
+    doc.id,
+  );
+}
 async function load() {
   const run = ++generation,
     id = props.bookingId;
   documents.value = [];
+  changed.value = {};
+  showWithdrawn.value = false;
   error.value = "";
   loading.value = true;
   try {
@@ -39,7 +68,7 @@ async function load() {
     if (run === generation) loading.value = false;
   }
 }
-async function mutate(path, body, released = false) {
+async function mutate(path, body, released = false, previousId = null) {
   if (busy.value || props.blocked || !props.manage) return;
   const run = generation;
   busy.value = true;
@@ -47,9 +76,14 @@ async function mutate(path, body, released = false) {
   error.value = "";
   notice.value = "";
   try {
-    await request("POST", path, body);
+    const saved = await request("POST", path, body);
     if (run !== generation) return;
-    await load();
+    const index = documents.value.findIndex(
+      (doc) => doc.id === (previousId || saved.id),
+    );
+    if (index < 0) documents.value.unshift(saved);
+    else documents.value[index] = saved;
+    delete changed.value[previousId || saved.id];
     notice.value = t(
       released ? "common.staffDocuments.sent" : "common.staffDocuments.saved",
     );
@@ -103,12 +137,10 @@ onBeforeUnmount(() => {
       </p>
       <div v-if="manage" class="document-actions">
         <button
-          v-for="kind in ['act', 'invoice', 'cash_order']"
+          v-for="kind in ['act', 'invoice', 'cash_order', 'custom']"
           :key="kind"
           class="secondary"
-          :disabled="
-            busy || loading || blocked || (!completed && kind !== 'cash_order')
-          "
+          :disabled="busy || loading || blocked"
           @click="create(kind)"
         >
           {{
@@ -126,27 +158,91 @@ onBeforeUnmount(() => {
       <p v-if="!loading && !error && !documents.length">
         {{ t("common.accounting.staffDocumentsEmpty") }}
       </p>
-      <article v-for="doc in documents" :key="doc.id">
+      <button
+        v-if="withdrawn.length"
+        type="button"
+        class="text-button"
+        :aria-expanded="showWithdrawn"
+        @click="showWithdrawn = !showWithdrawn"
+      >
+        {{
+          t("common.staffDocuments.withdrawnFiles", { count: withdrawn.length })
+        }}
+      </button>
+      <article
+        v-for="doc in visibleDocuments"
+        :key="`${doc.id}-${doc.version}`"
+      >
         <header>
           <h4>
-            {{ t(`common.accounting.kinds.${doc.kind}`) }} · {{ doc.number }}
+            {{ doc.title || t(`common.accounting.kinds.${doc.kind}`) }} ·
+            {{ doc.number }}
           </h4>
           <span :class="['document-state', doc.state]">{{
-            t(doc.state === 'draft'
-              ? 'common.staffDocuments.notSent'
-              : `common.accounting.states.${doc.state}`)
+            t(
+              doc.state === "draft"
+                ? "common.staffDocuments.notSent"
+                : `common.accounting.states.${doc.state}`,
+            )
           }}</span>
         </header>
+        <p v-if="doc.kind !== 'custom' && doc.state === 'draft'">
+          {{ t("common.staffDocuments.reviewTemplate") }}
+        </p>
         <DocumentFiles
+          v-if="
+            doc.kind !== 'custom' &&
+            (!doc.attachmentName || doc.state === 'draft')
+          "
           :path="`/bookings/${bookingId}/documents/${doc.id}`"
           :number="doc.number"
         />
+        <DocumentFiles
+          v-if="doc.attachmentName"
+          :path="`/bookings/${bookingId}/documents/${doc.id}`"
+          :number="doc.number"
+          :attachment="doc.attachmentName"
+        />
+        <form
+          v-if="manage && doc.state !== 'voided'"
+          class="editor-form"
+          @input="changed[doc.id] = true"
+          @submit.prevent="saveAttachment(doc, $event.currentTarget)"
+        >
+          <label
+            >{{ t("common.staffDocuments.fileTitle") }}
+            <input
+              name="title"
+              maxlength="160"
+              :defaultValue.prop="doc.title"
+              :placeholder="t(`common.accounting.kinds.${doc.kind}`)"
+            />
+          </label>
+          <label
+            >{{ t("common.staffDocuments.attachFile") }}
+            <input name="file" type="file" @change="changed[doc.id] = true" />
+          </label>
+          <button
+            class="secondary"
+            :disabled="
+              busy || blocked || (!changed[doc.id] && doc.state !== 'released')
+            "
+          >
+            {{
+              t(
+                doc.state === "released"
+                  ? "common.staffDocuments.replaceFile"
+                  : "common.staffDocuments.saveFile",
+              )
+            }}
+          </button>
+        </form>
         <p v-if="doc.kind === 'cash_order'" class="field-help">
           {{ t("common.staffDocuments.cashDraft") }}
         </p>
         <div v-if="manage" class="document-actions">
           <button
-            v-if="doc.state === 'draft'"
+            v-if="doc.state === 'draft' && doc.kind !== 'custom'"
             class="secondary"
             :disabled="busy || blocked"
             @click="action(doc, 'refresh')"
@@ -156,7 +252,13 @@ onBeforeUnmount(() => {
           <button
             v-if="doc.state === 'draft' && doc.kind !== 'cash_order'"
             class="primary"
-            :disabled="busy || blocked || !completed"
+            :disabled="
+              busy ||
+              blocked ||
+              !completed ||
+              changed[doc.id] ||
+              (doc.kind === 'custom' && !doc.attachmentName)
+            "
             @click="action(doc, 'release')"
           >
             {{ t("common.accounting.release") }}
@@ -167,7 +269,7 @@ onBeforeUnmount(() => {
             :disabled="busy || blocked"
             @click="action(doc, 'void')"
           >
-            {{ t("common.accounting.void") }}
+            {{ t("common.staffDocuments.deleteFile") }}
           </button>
         </div>
       </article>

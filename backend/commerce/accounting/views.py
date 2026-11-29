@@ -4,6 +4,7 @@ from io import StringIO
 from zoneinfo import ZoneInfo
 
 from django.db.models import Q
+from django.utils.http import content_disposition_header
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -130,6 +131,7 @@ class AccountingView(APIView):
                     booking__in=rows, snapshot__paymentMode__in=[mode, "unpaid"]
                 )
                 .select_related("booking__resort")
+                .defer("attachment_ciphertext")
                 .order_by("-created_at")
             )
             return Response(
@@ -279,6 +281,11 @@ class AccountingView(APIView):
         else:
             svc.require_document_staff(request.user)
         enforce_limit(request, "accounting-write", ip_limit=60, minutes=5)
+        if (
+            action in ("attachment", "replace")
+            and int(request.META.get("CONTENT_LENGTH") or 0) > 4_100_000
+        ):
+            raise Problem("Файл превышает 4 МБ.", 413)
         if not isinstance(request.data, dict):
             raise Problem("Передайте JSON-объект.")
         if resource == "expenses":
@@ -309,7 +316,18 @@ class AccountingView(APIView):
 
 
 def download(doc, kind):
-    if kind not in ("pdf", "xlsx"):
+    if kind == "attachment" and doc.attachment_name:
+        from .private_data import cipher
+
+        response = HttpResponse(
+            cipher().decrypt(bytes(doc.attachment_ciphertext)),
+            content_type="application/octet-stream",
+        )
+        response["Content-Disposition"] = content_disposition_header(True, doc.attachment_name)
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "private, no-store"
+        return response
+    if doc.kind == "custom" or kind not in ("pdf", "xlsx"):
         raise Problem("Формат не найден.", 404)
     data = pdf_bytes(doc) if kind == "pdf" else xlsx_bytes(doc)
     content_type = (
@@ -342,11 +360,19 @@ class GuestDocumentsView(APIView):
         ).select_related("booking__resort")
         if pk:
             enforce_limit(request, "accounting-download", ip_limit=60, minutes=5)
-            return download(get_object_or_404(docs, pk=pk), format_kind)
+            doc = get_object_or_404(docs, pk=pk)
+            if doc.attachment_name and format_kind != "attachment":
+                raise Problem("Скачайте файл, выданный сотрудником.", 404)
+            return download(doc, format_kind)
         booking_id = request.query_params.get("bookingId")
         if booking_id:
             docs = docs.filter(booking_id=booking_id)
-        return Response([svc.document_data(d) for d in docs.order_by("-created_at")[:200]])
+        return Response(
+            [
+                svc.document_data(d)
+                for d in docs.defer("attachment_ciphertext").order_by("-created_at")[:200]
+            ]
+        )
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -363,4 +389,9 @@ class BookingDocumentsView(APIView):
         if pk:
             enforce_limit(request, "accounting-download", ip_limit=60, minutes=5)
             return download(get_object_or_404(docs, pk=pk), format_kind)
-        return Response([svc.document_data(doc) for doc in docs.order_by("-created_at")[:200]])
+        return Response(
+            [
+                svc.document_data(doc)
+                for doc in docs.defer("attachment_ciphertext").order_by("-created_at")[:200]
+            ]
+        )
