@@ -9,3 +9,4 @@ export { default as MediaEditor } from "./MediaEditor.vue";
 export { default as DocumentFiles } from "./DocumentFiles.vue";
 
 export { default as MediaGallery } from "./MediaGallery.vue";
+export { default as PublicImage } from "./PublicImage.vue";

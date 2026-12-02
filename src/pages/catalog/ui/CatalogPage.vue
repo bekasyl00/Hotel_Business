@@ -12,7 +12,7 @@ import {
 import { useRoute, useRouter } from "vue-router";
 import { useResortStore, ResortMapCard } from "@/entities/resort";
 import { PublicHeader } from "@/widgets/public-header";
-import { GeoMap } from "@/shared/ui";
+import { GeoMap, PublicImage } from "@/shared/ui";
 import { catalogMedia, money, parseMapView, formatMapView } from "@/shared/lib";
 import { customerNightPrice, propertyToday } from "@/entities/booking";
 const catalog = useResortStore(),
@@ -195,7 +195,7 @@ onBeforeUnmount(() => window.removeEventListener("storage", storageChanged));
         <section class="discovery-results" :aria-label="t('public.resortList')">
           <div class="results-heading">
             <strong>{{
-              loading
+              loading && !catalog.resorts.length
                 ? t("public.loading")
                 : t("public.resorts", [filtered.length])
             }}</strong>
@@ -229,8 +229,20 @@ onBeforeUnmount(() => window.removeEventListener("storage", storageChanged));
               {{ t("public.retry") }}
             </button>
           </div>
-          <div v-else-if="loading" class="profile-feedback" role="status">
-            {{ t("public.loadingResortsAndRooms") }}
+          <div
+            v-else-if="loading && !catalog.resorts.length"
+            class="catalogue-cards"
+            role="status"
+            :aria-label="t('public.loadingResortsAndRooms')"
+          >
+            <div v-for="n in 3" :key="n" class="discovery-card skeleton-card" aria-hidden="true">
+              <div class="discovery-card-image skeleton"></div>
+              <div class="discovery-card-content">
+                <span class="skeleton skeleton-line wide"></span>
+                <span class="skeleton skeleton-line"></span>
+                <span class="skeleton skeleton-line short"></span>
+              </div>
+            </div>
           </div>
           <div v-else-if="!filtered.length" class="profile-feedback">
             <h2>{{ t("public.nothingFound") }}</h2>
@@ -241,15 +253,18 @@ onBeforeUnmount(() => window.removeEventListener("storage", storageChanged));
           </div>
           <div class="catalogue-cards">
             <article
-              v-for="r in filtered"
+              v-for="(r, index) in filtered"
               :key="r.id"
               :class="['discovery-card', { selected: selected === r.id }]"
             >
               <RouterLink :to="`/resorts/${r.id}`" class="discovery-card-image"
-                ><img
+                ><PublicImage
                   :src="cover(r)?.url || '/assets/resort.jpg'"
                   :alt="cover(r)?.alt || r.name"
-                  loading="lazy"
+                  :loading="index ? 'lazy' : 'eager'"
+                  :fetchpriority="index ? 'auto' : 'high'"
+                  width="640"
+                  height="360"
                 /></RouterLink
               >
               <div class="discovery-card-content">

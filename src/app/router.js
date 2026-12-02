@@ -16,7 +16,16 @@ import { routeLoadFailed } from "./route-errors.js";
 const router = createRouter({
   history: createWebHistory(),
   scrollBehavior(to, from, savedPosition) {
-    return savedPosition || (to.path !== from.path ? { top: 0 } : undefined);
+    if (!savedPosition) return to.path !== from.path ? { top: 0 } : undefined;
+    // Back to a list: wait (briefly) until the page is tall enough to restore the same position.
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const tick = () =>
+        document.documentElement.scrollHeight >= savedPosition.top + innerHeight || Date.now() - started > 3000
+          ? resolve(savedPosition)
+          : requestAnimationFrame(tick);
+      tick();
+    });
   },
   routes: [
     ...routes,

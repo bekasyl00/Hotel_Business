@@ -15,7 +15,7 @@ import {
   customerQuote,
   quoteStay,
 } from "@/entities/booking";
-import { GeoMap } from "@/shared/ui";
+import { GeoMap, PublicImage } from "@/shared/ui";
 import { request } from "@/shared/api";
 import { isDemo } from "@/shared/config";
 import {
@@ -278,7 +278,7 @@ watch(() => route.params.id, load, { immediate: true });
                 class="profile-room-card"
               >
                 <RouterLink :to="roomLink(room)"
-                  ><img
+                  ><PublicImage
                     :src="
                       catalogMedia(room, 'room', t('public.illustrativeRoomImage')).find((m) => m.kind === 'image')?.url ||
                       '/assets/room.jpg'

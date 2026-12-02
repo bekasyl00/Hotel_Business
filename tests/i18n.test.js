@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { baseCompile } from "@intlify/message-compiler";
-import { i18n, setLocale, getLocale, t } from "../src/shared/i18n/index.js";
+import { i18n, setLocale, getLocale, loadLocale, t } from "../src/shared/i18n/index.js";
 import {
   dateLabel,
   categoryNames,
@@ -18,6 +18,7 @@ function flatten(value, prefix = "") {
     ),
   );
 }
+await Promise.all(["kk", "en"].map(loadLocale));
 const messages = Object.fromEntries(
   ["ru", "kk", "en"].map((l) => [l, flatten(i18n.global.getLocaleMessage(l))]),
 );
@@ -65,9 +66,9 @@ test("literal translation references resolve instead of showing raw keys", async
       assert.ok(messages.ru[m[1]], `${file}: ${m[1]}`);
   }
 });
-test("locale changes update validation, statuses and dates without changing booking data", () => {
+test("locale changes update validation, statuses and dates without changing booking data", async () => {
   try {
-    setLocale("en");
+    await setLocale("en");
     assert.equal(getLocale(), "en");
     assert.equal(categoryNames.suite, "Suite");
     assert.equal(statusNames.pending, t("common.status.pending"));
@@ -78,13 +79,13 @@ test("locale changes update validation, statuses and dates without changing book
       ),
       /Check-out/,
     );
-    setLocale("kk");
+    await setLocale("kk");
     assert.doesNotMatch(dateLabel("2030-10-23"), /M10/);
-    assert.equal(setLocale("de"), false);
+    assert.equal(await setLocale("de"), false);
     assert.equal(getLocale(), "kk");
-    setLocale("ru");
+    await setLocale("ru");
     assert.equal(categoryNames.suite, "Люкс");
   } finally {
-    setLocale("ru");
+    await setLocale("ru");
   }
 });

@@ -1187,3 +1187,32 @@ textarea:focus-visible,
   font-size: 10px;
   line-height: 1.4;
 }
+
+/* Calm loading placeholders sized like the content they replace, so nothing jumps. */
+.skeleton {
+  background: linear-gradient(90deg, #eceee9 25%, #f5f6f2 50%, #eceee9 75%) 0 0 / 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+.skeleton-line {
+  display: block;
+  height: 14px;
+  width: 60%;
+  border-radius: 7px;
+}
+.skeleton-line.wide {
+  height: 20px;
+  width: 75%;
+}
+.skeleton-line.short {
+  width: 35%;
+}
+@keyframes skeleton-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

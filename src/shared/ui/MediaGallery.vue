@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Modal from "./Modal.vue";
+import PublicImage from "./PublicImage.vue";
 const { t } = useI18n();
 const props = defineProps({
   media: { type: Array, default: () => [] },
@@ -75,10 +76,11 @@ watch(expanded, () => video.value?.pause());
         :aria-label="current.alt || t('public.video', [title])"
         @error="failed = true"
       />
-      <img
+      <PublicImage
         v-else
         :src="failed ? fallback : current?.url || fallback"
         :alt="current?.alt || title || ''"
+        fetchpriority="high"
         @error="failed = true"
         @click="expanded = true"
       />
@@ -124,7 +126,7 @@ watch(expanded, () => video.value?.pause());
       >
         <span v-if="item.kind === 'video'" class="video-thumbnail"
           >▷<small>{{ t("public.videoInMediaGallery") }}</small></span
-        ><img v-else :src="item.url" alt="" loading="lazy" />
+        ><PublicImage v-else :src="item.url" alt="" loading="lazy" />
       </button>
     </div>
     <Modal
