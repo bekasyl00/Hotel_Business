@@ -594,5 +594,10 @@
     "route": "Get directions",
     "approximate": "The map point is approximate — check the address before you travel.",
     "approximateShort": "approximate"
+  },
+  "share": {
+    "action": "Share",
+    "copied": "Link copied — paste it into WhatsApp or a message.",
+    "failed": "Could not share. Copy the page address manually."
   }
 }

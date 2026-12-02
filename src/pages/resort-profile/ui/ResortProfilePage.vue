@@ -15,7 +15,7 @@ import {
   customerQuote,
   quoteStay,
 } from "@/entities/booking";
-import { GeoMap, PublicImage } from "@/shared/ui";
+import { GeoMap, PublicImage, ShareLink } from "@/shared/ui";
 import { request } from "@/shared/api";
 import { isDemo } from "@/shared/config";
 import {
@@ -157,6 +157,7 @@ watch(() => route.params.id, load, { immediate: true });
             <ResortChips :category="resort.category" :resort-class="resort.resortClass" />
           </template>
           <template #aside>
+          <ShareLink :path="`/resorts/${resort.id}`" :title="resort.name" />
           <a v-if="rating" class="profile-rating" href="#reviews"
             ><strong>★ {{ rating }}</strong
             ><span>{{ t("public.reviews") }} {{ reviews.length }}</span></a

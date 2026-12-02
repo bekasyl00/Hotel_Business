@@ -20,6 +20,11 @@ export async function openSystemNotificationSettings() {
   await keychainPlugin.openSettings().catch(() => {});
 }
 
+export async function shareNativeLink(url, title) {
+  const { Share } = await import("@capacitor/share");
+  await Share.share({ title, url, dialogTitle: title });
+}
+
 export async function shareNativeFile(file, title) {
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([
     import("@capacitor/filesystem"),

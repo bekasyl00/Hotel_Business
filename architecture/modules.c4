@@ -170,7 +170,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/native 'Исходный код'
   }
   shared_ui = module 'shared/ui' {
-    description 'Общие native dialog, карта MapLibre и редактор медиа.. Файлов: 9'
+    description 'Общие native dialog, карта MapLibre и редактор медиа.. Файлов: 10'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/ui 'Исходный код'
   }
   widgets_availability_calendar = module 'widgets/availability-calendar' {
@@ -428,6 +428,7 @@ model {
   shared_ui -> shared_config 'import'
   shared_ui -> shared_lib 'import'
   shared_ui -> shared_i18n 'import'
+  shared_ui -> shared_native 'import'
   widgets_availability_calendar -> entities_booking 'import'
   widgets_availability_calendar -> shared_api 'import'
   widgets_availability_calendar -> shared_lib 'import'
