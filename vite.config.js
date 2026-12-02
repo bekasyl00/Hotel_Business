@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
+import { relative } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_");
@@ -45,12 +46,22 @@ export default defineConfig(({ mode }) => {
       {
         name: "tynys-build-contract",
         apply: "build",
-        generateBundle() {
+        generateBundle(_options, bundle) {
+          const root = fileURLToPath(new URL(".", import.meta.url));
+          const pages = new Set();
+          for (const chunk of Object.values(bundle)) {
+            if (chunk.type !== "chunk") continue;
+            for (const id of chunk.moduleIds) {
+              const match = /^src\/pages\/([^/]+)\//.exec(relative(root, id));
+              if (match) pages.add(match[1]);
+            }
+          }
           this.emitFile({
             type: "asset",
             fileName: ".vite/release.json",
             source: JSON.stringify({
               version: 1,
+              pages: [...pages].sort(),
               surface,
               dataMode: env.VITE_DATA_MODE === "api" ? "api" : "demo",
               apiBase: env.VITE_API_BASE || "/api",

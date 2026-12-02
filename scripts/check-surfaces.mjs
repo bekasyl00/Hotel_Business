@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-const manifest = async (dir) =>
-  JSON.parse(await readFile(`${dir}/.vite/manifest.json`, "utf8"));
-const site = await manifest("dist/site");
-const staff = await manifest("dist/staff");
-const includes = (entries, name) =>
-  Object.keys(entries).some((key) => key.includes(`src/pages/${name}/`));
+import { readBuiltPages } from "./package-web.mjs";
+
+const site = await readBuiltPages("dist/site");
+const staff = await readBuiltPages("dist/staff");
+const includes = (entries, name) => entries.includes(name);
 for (const name of [
   "workspace",
   "analytics",

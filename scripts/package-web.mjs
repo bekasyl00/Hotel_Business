@@ -55,6 +55,15 @@ export async function validateWebRelease(surface, root = repository) {
   return manifest;
 }
 
+export async function readBuiltPages(source) {
+  const release = JSON.parse(await readFile(resolve(source, ".vite/release.json"), "utf8"));
+  if (Array.isArray(release.pages)) return release.pages;
+  const manifest = JSON.parse(await readFile(resolve(source, ".vite/manifest.json"), "utf8"));
+  return Object.keys(manifest)
+    .map((key) => /^src\/pages\/([^/]+)\//.exec(key)?.[1])
+    .filter(Boolean);
+}
+
 export async function packageWeb(surface, destination, root = repository) {
   if (!["site", "staff"].includes(surface))
     throw new Error("Choose exactly one website: site or staff");
@@ -65,12 +74,9 @@ export async function packageWeb(surface, destination, root = repository) {
     throw new Error(
       "The deployment artifact must be a new directory in output/",
     );
-  const manifest = await validateWebRelease(surface, root);
-  const pages = Object.keys(manifest).filter((key) =>
-    key.startsWith("src/pages/"),
-  );
-  const includes = (name) =>
-    pages.some((key) => key.startsWith(`src/pages/${name}/`));
+  await validateWebRelease(surface, root);
+  const pages = await readBuiltPages(source);
+  const includes = (name) => pages.includes(name);
   const publicPages = [
     "catalog",
     "resort-profile",

@@ -1,3 +1,4 @@
+import { readBuiltPages } from "./package-web.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { loadConfig } from "@capacitor/cli/dist/config.js";
@@ -32,6 +33,7 @@ assert.equal(config.loggingBehavior, "none", "Bridge must not log credentials");
 const entries = Object.keys(
   JSON.parse(await readFile(`${config.webDir}/.vite/manifest.json`, "utf8")),
 );
+const pages = await readBuiltPages(config.webDir);
 const guestPages = ["catalog", "guest-profile", "guest-auth", "my-bookings"];
 const staffPages = [
   "workspace",
@@ -42,12 +44,12 @@ const staffPages = [
 ];
 for (const page of staff ? guestPages : staffPages)
   assert(
-    !entries.some((k) => k.includes(`src/pages/${page}/`)),
+    !pages.includes(page),
     `Wrong audience page: ${page}`,
   );
 for (const page of [...(staff ? staffPages : guestPages), "receipt"])
   assert(
-    entries.some((k) => k.includes(`src/pages/${page}/`)),
+    pages.includes(page),
     `Missing page: ${page}`,
   );
 assert(
