@@ -223,6 +223,15 @@ function staffBookingAvatars(db, user, bookings) {
   });
 }
 
+// Same shape as the server's TYNYS- + public_code: short, readable, never an authorization credential.
+export function demoReference(seed) {
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = seed
+    ? Uint8Array.from(seed.replace(/[^0-9a-f]/gi, "").slice(0, 20).match(/../g) || [], (hex) => parseInt(hex, 16))
+    : crypto.getRandomValues(new Uint8Array(10));
+  return "TYNYS-" + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
 export function createDemoTransport({
   storage = localStorage,
   session = sessionStorage,
@@ -290,6 +299,8 @@ export function createDemoTransport({
     }
     resolveGuest(db, session);
     upgradeGuests(db);
+    // Older browser data predates short references; derive a stable one from the id (reads are not saved).
+    for (const booking of db.bookings) booking.reference ||= demoReference(booking.id);
     return db;
   };
   const userFor = (db) => {
@@ -889,6 +900,7 @@ export function createDemoTransport({
               );
         const booking = {
           id: crypto.randomUUID(),
+          reference: demoReference(),
           resortId: room.resortId,
           roomId: room.id,
           tariffId: tariff?.id || null,

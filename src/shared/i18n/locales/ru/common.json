@@ -205,7 +205,8 @@
       "verifying": "Проверяем оплату",
       "succeeded": "Оплата подтверждена"
     },
-    "onlineCommission": "Оплата на сайте"
+    "onlineCommission": "Оплата на сайте",
+    "stay": "Заезд {start} · выезд {end} · гостей: {guests}"
   },
   "gallery": {
     "previous": "Предыдущее",

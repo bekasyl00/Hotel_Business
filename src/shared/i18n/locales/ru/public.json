@@ -174,7 +174,7 @@
   "yourCancellationDeadlineAllowsARefund": "По сроку отмены доступен возврат {0}%.",
   "checkinTime": "Время заезда:",
   "theServerRecalculatesTheDeadlineWhenCancellationIsConfirmedPaymentAndRefund": ". При подтверждении отмены сервер пересчитает срок. Оплата и возврат демонстрационные.",
-  "keepBooking": "Оставить бронь",
+  "keepBooking": "Оставить",
   "recalculate": "Повторить расчёт",
   "cancelling": "Отменяем…",
   "confirmCancellation": "Подтвердить отмену",
@@ -366,6 +366,9 @@
   },
   "removeUnpaidBooking": "Удалить бронь",
   "removeUnpaidBookingHint": "Бронь исчезнет из списка. Если места ещё удерживаются, они освободятся.",
-  "keepBooking": "Оставить",
-  "findTwoGis": "Найти в 2ГИС"
+  "findTwoGis": "Найти в 2ГИС",
+  "bookingNext": {
+    "continuePayment": "Продолжить оплату",
+    "payNow": "Оплатить {amount}"
+  }
 }

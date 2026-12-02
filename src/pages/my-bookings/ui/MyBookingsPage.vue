@@ -369,7 +369,15 @@ onMounted(load);
             class="primary"
             @click="paymentTarget = booking"
           >
-            {{ isDemo ? t("public.payKaspiDemo") : t("common.payment.title") }}
+            {{
+              booking.payment
+                ? t("public.bookingNext.continuePayment")
+                : booking.paymentTerms?.onlineAmount
+                  ? t("public.bookingNext.payNow", { amount: money(booking.paymentTerms.onlineAmount) })
+                  : isDemo
+                    ? t("public.payKaspiDemo")
+                    : t("common.payment.title")
+            }}
           </button>
           <button
             v-else-if="isBankProvider(booking.payment?.provider)"

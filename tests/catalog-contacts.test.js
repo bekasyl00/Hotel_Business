@@ -132,3 +132,11 @@ test("demo catalog keeps a confirmed point until the marker moves", async () => 
   assert.equal(moved.locationVerified, false, "a moved point needs a new check");
   assert.equal((await api("GET", "/resorts/altun")).resort.locationVerified, false);
 });
+
+test("demo booking references look like the server's and stay stable for stored bookings", async () => {
+  const { demoReference } = await import("../src/app/providers/demo.js");
+  const id = "cafb4807-5b32-493c-986c-8c5c3572c389";
+  assert.equal(demoReference(id), demoReference(id));
+  for (const value of [demoReference(id), demoReference()])
+    assert.match(value, /^TYNYS-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{10}$/);
+});

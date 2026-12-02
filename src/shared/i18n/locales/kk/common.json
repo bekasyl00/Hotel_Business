@@ -205,7 +205,8 @@
       "verifying": "Төлемді тексеріп жатырмыз",
       "succeeded": "Төлем расталды"
     },
-    "onlineCommission": "Сайттағы төлем"
+    "onlineCommission": "Сайттағы төлем",
+    "stay": "Келу {start} · кету {end} · қонақтар: {guests}"
   },
   "gallery": {
     "previous": "Алдыңғы",

@@ -174,7 +174,7 @@
   "yourCancellationDeadlineAllowsARefund": "Бас тарту мерзімі бойынша {0}% қайтарылады.",
   "checkinTime": "Келу уақыты:",
   "theServerRecalculatesTheDeadlineWhenCancellationIsConfirmedPaymentAndRefund": ". Бас тартуды растаған кезде сервер мерзімді қайта есептейді. Төлем мен қайтарым демонстрациялық.",
-  "keepBooking": "Бронды сақтау",
+  "keepBooking": "Қалдыру",
   "recalculate": "Қайта есептеу",
   "cancelling": "Бас тартылуда…",
   "confirmCancellation": "Бас тартуды растау",
@@ -366,6 +366,9 @@
   },
   "removeUnpaidBooking": "Броньды жою",
   "removeUnpaidBookingHint": "Бронь тізімнен алынады. Сақталған орындар босатылады.",
-  "keepBooking": "Қалдыру",
-  "findTwoGis": "2GIS-тен іздеу"
+  "findTwoGis": "2GIS-тен іздеу",
+  "bookingNext": {
+    "continuePayment": "Төлемді жалғастыру",
+    "payNow": "{amount} төлеу"
+  }
 }

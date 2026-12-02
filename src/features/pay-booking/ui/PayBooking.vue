@@ -4,7 +4,7 @@ import { useI18n } from "vue-i18n";
 import { Modal } from "@/shared/ui";
 import { PaymentCountdown } from "@/entities/booking";
 import { request } from "@/shared/api";
-import { money } from "@/shared/lib";
+import { money, dateLabel } from "@/shared/lib";
 import { isBankProvider, safeCheckoutUrl } from "../model/provider.js";
 import { createPaymentQrRenderer } from "../model/qr.js";
 import {
@@ -273,7 +273,13 @@ onBeforeUnmount(() => {
       <div class="payment-summary">
         <span class="small muted"
           >{{ booking.resortName }} · {{ booking.roomName }}</span
-        >
+        ><span v-if="booking.start && booking.end" class="small">{{
+          t("common.payment.stay", {
+            start: dateLabel(booking.start),
+            end: dateLabel(booking.end),
+            guests: booking.guests,
+          })
+        }}</span>
         <strong class="payment-amount">{{ money(amounts.total) }}</strong>
         <span class="small">{{ t("common.settlement.total") }}</span>
         <dl v-if="amounts.onsite > 0" class="payment-breakdown">

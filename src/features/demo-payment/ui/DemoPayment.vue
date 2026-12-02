@@ -5,7 +5,7 @@ import { computed, ref } from "vue";
 import { Modal } from "@/shared/ui";
 import { PaymentCountdown } from "@/entities/booking";
 import { request } from "@/shared/api";
-import { money } from "@/shared/lib";
+import { money, dateLabel } from "@/shared/lib";
 const props = defineProps({
   booking: { type: Object, required: true },
   staff: Boolean,
@@ -70,6 +70,9 @@ async function pay(outcome) {
       <div class="payment-receipt">
         <span>{{ booking.resortName }}</span>
         <h3>{{ booking.roomName || t("public.room", [booking.unit]) }}</h3>
+        <p v-if="booking.start && booking.end" class="small">
+          {{ t("common.payment.stay", { start: dateLabel(booking.start), end: dateLabel(booking.end), guests: booking.guests }) }}
+        </p>
         <strong>{{ money(totalAmount) }}</strong>
         <span class="small">{{ t("common.settlement.total") }}</span>
       </div>

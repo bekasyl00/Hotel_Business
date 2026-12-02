@@ -366,6 +366,9 @@
   },
   "removeUnpaidBooking": "Remove booking",
   "removeUnpaidBookingHint": "The booking will be removed from your list and any held places will be released.",
-  "keepBooking": "Keep booking",
-  "findTwoGis": "Find on 2GIS"
+  "findTwoGis": "Find on 2GIS",
+  "bookingNext": {
+    "continuePayment": "Continue payment",
+    "payNow": "Pay {amount}"
+  }
 }

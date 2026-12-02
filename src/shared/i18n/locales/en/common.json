@@ -205,7 +205,8 @@
       "verifying": "Checking your payment",
       "succeeded": "Payment confirmed"
     },
-    "onlineCommission": "Online payment"
+    "onlineCommission": "Online payment",
+    "stay": "Check-in {start} · check-out {end} · guests: {guests}"
   },
   "gallery": {
     "previous": "Previous",
