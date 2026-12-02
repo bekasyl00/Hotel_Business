@@ -386,7 +386,7 @@ textarea:focus-visible,
   padding: 18px;
   border: 1px solid var(--line);
 }
-.profile-room-card > a > img {
+.profile-room-card > a img {
   border-radius: 10px;
 }
 .profile-tariff,
