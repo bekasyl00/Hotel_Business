@@ -582,5 +582,8 @@
     "deliveryAutomatic": "Automatically after checkout",
     "deliveryHelp": "Employees send documents manually by default. Automatic mode releases ready service acts and invoices after actual checkout. Incomplete documents remain drafts.",
     "notSent": "Draft · not sent"
+  },
+  "unsaved": {
+    "discard": "You have unsaved changes. Close without saving?"
   }
 }

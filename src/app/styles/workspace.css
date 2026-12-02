@@ -1394,3 +1394,105 @@ tbody tr:last-child td {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Visual catalog editor: guest preview (shared CatalogShowcase) beside grouped fields. */
+.app-dialog:has(.visual-editor) {
+  width: min(1320px, calc(100vw - 24px));
+}
+.visual-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.visual-editor-preview {
+  position: sticky;
+  top: 0;
+  max-height: calc(90dvh - 170px);
+  overflow: auto;
+  border: 1px solid var(--line, #d9dfd6);
+  border-radius: 14px;
+  background: #fbfcfa;
+}
+.visual-editor-preview-label {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line, #d9dfd6);
+  background: #fbfcfa;
+  font-size: 13px;
+}
+.visual-editor-preview .profile-main {
+  max-width: none;
+  padding: 16px;
+}
+.visual-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.visual-editor-fields > h3 {
+  margin: 6px 0 0;
+}
+.editor-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--line, #d9dfd6);
+  border-radius: 12px;
+  padding: 14px;
+  scroll-margin: 12px;
+  transition: box-shadow 0.15s;
+}
+.editor-group.active {
+  box-shadow: 0 0 0 2px var(--green);
+}
+.catalog-block {
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px;
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+}
+.catalog-block:hover,
+.catalog-block.active {
+  outline-color: var(--green);
+}
+.showcase-edit {
+  position: absolute;
+  top: -14px;
+  right: 8px;
+  z-index: 1;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  opacity: 0;
+}
+.catalog-block:hover > .showcase-edit,
+.catalog-block.active > .showcase-edit,
+.showcase-edit:focus-visible {
+  opacity: 1;
+}
+.visual-editor-actions {
+  align-items: center;
+}
+.visual-editor-state {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--muted, #5d6b66);
+}
+@media (max-width: 900px) {
+  .visual-editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .visual-editor-preview {
+    position: static;
+    max-height: none;
+  }
+}

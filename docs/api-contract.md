@@ -4,7 +4,7 @@ Implemented by Django/DRF in `backend/booking`, `backend/commerce` and `backend/
 
 ## Sessions, versions and errors
 
-JSON responses or 204. Errors: `{message, fields, code?}`; guest authentication adds a stable machine-readable code. HTTP statuses: 401 absent/expired staff session or invalid guest credentials, 403 forbidden scope/CSRF, 404 missing/inaccessible record, 409 stale version/state/collision, 422 invalid input, 429 rate limit, 503 unavailable SMS delivery. The client maps network failure to 503 and invalid successful JSON to 502.
+JSON responses or 204. Errors: `{message, fields, code?}`; guest authentication adds a stable machine-readable code, and a stale `version` returns 409 with `code:"version_conflict"` (other 409 collisions have no such code). HTTP statuses: 401 absent/expired staff session or invalid guest credentials, 403 forbidden scope/CSRF, 404 missing/inaccessible record, 409 stale version/state/collision, 422 invalid input, 429 rate limit, 503 unavailable SMS delivery. The client maps network failure to 503 and invalid successful JSON to 502.
 
 Browser clients get `/auth/csrf` before writes and send `X-CSRFToken`, including anonymous writes/login. `credentials: include` carries the HttpOnly session cookie. Refresh CSRF after register/login/logout; the web client never stores API auth tokens in localStorage. Staff login accepts `{email,password}`; guest login below accepts `{phone,password}`. Demo staff login accepts `{accountId}` only in the browser adapter; Django never accepts that contract.
 

@@ -14,7 +14,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/entities/guest-account 'Исходный код'
   }
   entities_resort = module 'entities/resort' {
-    description 'Pinia: санатории, физические комнаты и тарифы.. Файлов: 2'
+    description 'Pinia: санатории, физические комнаты и тарифы.. Файлов: 4'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/entities/resort 'Исходный код'
   }
   entities_session = module 'entities/session' {
@@ -162,7 +162,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/i18n 'Исходный код'
   }
   shared_lib = module 'shared/lib' {
-    description 'Форматирование дат, сумм и подписей.. Файлов: 3'
+    description 'Форматирование дат, сумм и подписей.. Файлов: 4'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/lib 'Исходный код'
   }
   shared_native = module 'shared/native' {
@@ -170,7 +170,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/native 'Исходный код'
   }
   shared_ui = module 'shared/ui' {
-    description 'Общие native dialog, карта Leaflet и редактор медиа.. Файлов: 7'
+    description 'Общие native dialog, карта Leaflet и редактор медиа.. Файлов: 8'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/ui 'Исходный код'
   }
   widgets_availability_calendar = module 'widgets/availability-calendar' {
@@ -184,10 +184,6 @@ model {
   widgets_guest_documents = module 'widgets/guest-documents' {
     description 'Состояния загрузки, ошибки и пустого списка; API документов и авторизованное скачивание.. Файлов: 2'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/widgets/guest-documents 'Исходный код'
-  }
-  widgets_media_gallery = module 'widgets/media-gallery' {
-    description 'Галерея фотографий и видео профиля.. Файлов: 2'
-    link https://github.com/bekasyl00/Hotel_Business/tree/main/src/widgets/media-gallery 'Исходный код'
   }
   widgets_mobile_navigation = module 'widgets/mobile-navigation' {
     description 'Компоненты и действия среза widgets/mobile-navigation. Файлов: 2'
@@ -249,6 +245,8 @@ model {
   entities_booking -> shared_api 'import'
   entities_guest_account -> shared_api 'import'
   entities_resort -> shared_api 'import'
+  entities_resort -> shared_ui 'import'
+  entities_resort -> shared_lib 'import'
   entities_session -> shared_api 'import'
   entities_session -> shared_native 'import'
   features_accounting_ledger -> shared_api 'import'
@@ -291,9 +289,12 @@ model {
   features_edit_resort -> shared_ui 'import'
   features_edit_resort -> shared_api 'import'
   features_edit_resort -> entities_session 'import'
+  features_edit_resort -> entities_resort 'import'
+  features_edit_resort -> shared_lib 'import'
   features_edit_room -> shared_ui 'import'
   features_edit_room -> shared_api 'import'
   features_edit_room -> entities_booking 'import'
+  features_edit_room -> entities_resort 'import'
   features_edit_room -> shared_lib 'import'
   features_pay_booking -> shared_ui 'import'
   features_pay_booking -> entities_booking 'import'
@@ -363,7 +364,7 @@ model {
   pages_receipt -> shared_config 'import'
   pages_receipt -> shared_lib 'import'
   pages_resort_profile -> widgets_public_header 'import'
-  pages_resort_profile -> widgets_media_gallery 'import'
+  pages_resort_profile -> entities_resort 'import'
   pages_resort_profile -> widgets_availability_calendar 'import'
   pages_resort_profile -> entities_booking 'import'
   pages_resort_profile -> shared_ui 'import'
@@ -371,7 +372,7 @@ model {
   pages_resort_profile -> shared_config 'import'
   pages_resort_profile -> shared_lib 'import'
   pages_room_profile -> widgets_public_header 'import'
-  pages_room_profile -> widgets_media_gallery 'import'
+  pages_room_profile -> entities_resort 'import'
   pages_room_profile -> widgets_availability_calendar 'import'
   pages_room_profile -> features_create_booking 'import'
   pages_room_profile -> entities_booking 'import'
@@ -438,7 +439,6 @@ model {
   widgets_guest_documents -> shared_api 'import'
   widgets_guest_documents -> shared_lib 'import'
   widgets_guest_documents -> shared_config 'import'
-  widgets_media_gallery -> shared_ui 'import'
   widgets_occupancy_board -> entities_booking 'import'
   widgets_occupancy_board -> shared_lib 'import'
   widgets_occupancy_board -> features_booking_documents 'import'
@@ -470,6 +470,6 @@ model {
 views {
   view modules {
     title 'FSD: реальные зависимости срезов Vue'
-    include app, entities_booking, entities_guest_account, entities_resort, entities_session, features_accounting_ledger, features_arrival_check_in, features_booking_documents, features_booking_voucher, features_class_pricing, features_company_details, features_create_booking, features_demo_payment, features_document_guests, features_edit_account, features_edit_resort, features_edit_room, features_pay_booking, features_payment_receipt, features_review_form, pages_accounting, pages_analytics, pages_catalog, pages_clients, pages_guest_auth, pages_guest_documents, pages_guest_profile, pages_login, pages_my_bookings, pages_receipt, pages_resort_profile, pages_room_profile, pages_staff_documents, pages_staff_guest, pages_staff_menu, pages_staff_profile, pages_workspace, shared_api, shared_config, shared_i18n, shared_lib, shared_native, shared_ui, widgets_availability_calendar, widgets_guest_booking_history, widgets_guest_documents, widgets_media_gallery, widgets_mobile_navigation, widgets_occupancy_board, widgets_overview, widgets_payment_dialog, widgets_public_header, widgets_staff_mobile_navigation, widgets_staff_shell
+    include app, entities_booking, entities_guest_account, entities_resort, entities_session, features_accounting_ledger, features_arrival_check_in, features_booking_documents, features_booking_voucher, features_class_pricing, features_company_details, features_create_booking, features_demo_payment, features_document_guests, features_edit_account, features_edit_resort, features_edit_room, features_pay_booking, features_payment_receipt, features_review_form, pages_accounting, pages_analytics, pages_catalog, pages_clients, pages_guest_auth, pages_guest_documents, pages_guest_profile, pages_login, pages_my_bookings, pages_receipt, pages_resort_profile, pages_room_profile, pages_staff_documents, pages_staff_guest, pages_staff_menu, pages_staff_profile, pages_workspace, shared_api, shared_config, shared_i18n, shared_lib, shared_native, shared_ui, widgets_availability_calendar, widgets_guest_booking_history, widgets_guest_documents, widgets_mobile_navigation, widgets_occupancy_board, widgets_overview, widgets_payment_dialog, widgets_public_header, widgets_staff_mobile_navigation, widgets_staff_shell
   }
 }

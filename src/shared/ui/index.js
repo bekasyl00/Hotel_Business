@@ -7,3 +7,5 @@ export { default as LanguageSwitcher } from "./LanguageSwitcher.vue";
 export { default as MediaEditor } from "./MediaEditor.vue";
 
 export { default as DocumentFiles } from "./DocumentFiles.vue";
+
+export { default as MediaGallery } from "./MediaGallery.vue";

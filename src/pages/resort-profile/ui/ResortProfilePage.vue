@@ -4,7 +4,7 @@ const { t } = useI18n();
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { PublicHeader } from "@/widgets/public-header";
-import { MediaGallery } from "@/widgets/media-gallery";
+import { CatalogShowcase, ResortChips } from "@/entities/resort";
 import { AvailabilityCalendar } from "@/widgets/availability-calendar";
 import {
   dateAfter,
@@ -22,7 +22,6 @@ import {
   money,
   dateLabel,
   categoryNames,
-  whatsAppUrl,
   twoGisUrl,
   twoGisSearchUrl,
   catalogMedia,
@@ -121,78 +120,30 @@ watch(() => route.params.id, load, { immediate: true });
         <button class="secondary" @click="load">{{ t("public.retry") }}</button>
       </div>
       <template v-else-if="resort">
-        <header class="profile-heading">
-          <div>
-            <div class="profile-chips">
-              <span>{{
-                {
-                  wellness: t("public.wellness"),
-                  family: t("public.forFamilies"),
-                  premium: t("public.premium"),
-                  nature: t("public.inNature"),
-                }[resort.category] || t("public.resort")
-              }}</span
-              ><span
-                >{{ t("public.class") }}
-                {{
-                  {
-                    standard: t("public.standard"),
-                    comfort: t("public.comfort"),
-                    premium: t("public.premium"),
-                  }[resort.resortClass] || t("public.standard")
-                }}</span
-              >
-            </div>
-            <h1>{{ resort.name }}</h1>
-            <p>{{ resort.city }} · {{ resort.address }}</p>
-            <div
-              class="profile-contact-links"
-              v-if="
-                whatsAppUrl(resort.staffWhatsApp) || twoGisUrl(resort.twoGisUrl)
-              "
-            >
-              <a
-                v-if="whatsAppUrl(resort.staffWhatsApp)"
-                :href="whatsAppUrl(resort.staffWhatsApp)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="secondary button-link"
-                >{{ t("common.catalogContent.contactStaff") }}</a
-              >
-              <a
-                v-if="twoGisUrl(resort.twoGisUrl)"
-                :href="twoGisUrl(resort.twoGisUrl)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="secondary button-link"
-                >{{ t("common.catalogContent.openTwoGis") }}</a
-              >
-            </div>
-          </div>
+        <CatalogShowcase
+          :title="resort.name"
+          :subtitle="`${resort.city} · ${resort.address}`"
+          :description="resort.description"
+          :description-fallback="t('public.aResortDescriptionWillBeAddedSoon')"
+          :description-heading="t('public.aboutTheResort')"
+          :description-after="resort.descriptionAfter"
+          :media="resortMedia"
+          :amenities="resort.amenities"
+          :whats-app="resort.staffWhatsApp"
+          :two-gis="resort.twoGisUrl"
+        >
+          <template #eyebrow>
+            <ResortChips :category="resort.category" :resort-class="resort.resortClass" />
+          </template>
+          <template #aside>
           <a v-if="rating" class="profile-rating" href="#reviews"
             ><strong>★ {{ rating }}</strong
             ><span>{{ t("public.reviews") }} {{ reviews.length }}</span></a
           ><a v-else class="small" href="#reviews">{{
             t("public.noReviewsYet")
           }}</a>
-        </header>
-        <section id="about" class="profile-section profile-introduction">
-          <h2>{{ t("public.aboutTheResort") }}</h2>
-          <p class="profile-description">
-            {{
-              resort.description ||
-              t("public.aResortDescriptionWillBeAddedSoon")
-            }}
-          </p>
-        </section>
-        <MediaGallery :media="resortMedia" :title="resort.name" />
-        <section
-          v-if="resort.descriptionAfter"
-          class="profile-section profile-introduction"
-        >
-          <h2>{{ t("common.catalogContent.moreAboutStay") }}</h2>
-          <p class="profile-description">{{ resort.descriptionAfter }}</p>
-        </section>
+          </template>
+        </CatalogShowcase>
         <nav
           class="profile-section-nav"
           :aria-label="t('public.resortPageSections')"
@@ -205,11 +156,6 @@ watch(() => route.params.id, load, { immediate: true });
         <div class="profile-columns">
           <div class="profile-content">
             <section class="profile-section">
-              <ul v-if="resort.amenities?.length" class="amenity-tags">
-                <li v-for="item in resort.amenities" :key="item">
-                  ✓ {{ item }}
-                </li>
-              </ul>
               <dl class="checkin-facts">
                 <div>
                   <dt>{{ t("public.checkin") }}</dt>

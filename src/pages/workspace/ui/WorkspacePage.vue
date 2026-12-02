@@ -759,13 +759,16 @@ onBeforeUnmount(() => {
     :accounts="accounts"
     @close="editor = null"
     @saved="saved"
+    @conflict="load(true)"
   />
   <RoomEditor
     v-if="editor?.kind === 'rooms'"
     :item="editor.item"
     :resort-id="selected"
+    :resort="current"
     @close="editor = null"
     @saved="saved"
+    @conflict="load(true)"
   />
   <ClassPricingEditor
     v-if="editor?.kind === 'class-pricing' && current"

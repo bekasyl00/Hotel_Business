@@ -44,8 +44,8 @@ import { createDemoMediaStore, demoMediaRequest } from "./demo-media.js";
 export const DATABASE_KEY = "tynys:workspace:v2";
 export const SESSION_KEY = "tynys:session:v2";
 const clone = (value) => JSON.parse(JSON.stringify(value));
-const fail = (message, status = 422) => {
-  throw new ApiError(message, status);
+const fail = (message, status = 422, code = null) => {
+  throw new ApiError(message, status, {}, code);
 };
 const text = (value, label, max = 200, required = true) => {
   if (
@@ -330,6 +330,7 @@ export function createDemoTransport({
         fail(
           "Запись изменена в другой вкладке. Обновите список и откройте форму заново.",
           409,
+          "version_conflict",
         );
     };
     const commit = (entity, after, before = null, action = "create") => {

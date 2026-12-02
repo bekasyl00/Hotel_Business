@@ -4,7 +4,7 @@ const { t } = useI18n();
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { PublicHeader } from "@/widgets/public-header";
-import { MediaGallery } from "@/widgets/media-gallery";
+import { CatalogShowcase } from "@/entities/resort";
 import { AvailabilityCalendar } from "@/widgets/availability-calendar";
 import { BookingEditor } from "@/features/create-booking";
 import {
@@ -21,7 +21,7 @@ import { request } from "@/shared/api";
 import { isDemo } from "@/shared/config";
 import { useGuestAccountStore } from "@/entities/guest-account";
 const guestAccount = useGuestAccountStore();
-import { catalogMedia, money, categoryNames, whatsAppUrl, twoGisUrl } from "@/shared/lib";
+import { catalogMedia, money, categoryNames } from "@/shared/lib";
 const route = useRoute();
 const router = useRouter();
 const data = ref(null),
@@ -165,44 +165,26 @@ watch(() => route.params.id, load, { immediate: true });
         <button class="secondary" @click="load">{{ t("public.retry") }}</button>
       </div>
       <template v-else-if="room && resort">
-        <header class="profile-heading">
-          <div>
-            <span class="eyebrow"
-              >{{ resort.name }} · {{ categoryNames[room.category] }} · №
-              {{ room.number }}</span
-            >
-            <h1>{{ room.title }}</h1>
-            <p>
-              {{ t("public.upTo") }} {{ room.capacity }}
-              {{ t("public.guestsInResortProfilePage") }} {{ room.area }}
-              {{ t("public.m") }} {{ room.beds }}
-            </p>
-          </div>
-          <span class="profile-class">{{ categoryNames[room.category] }}</span>
-        </header>
-        <section class="profile-section profile-introduction">
-          <h2>{{ t("public.aboutThisRoom") }}</h2>
-          <p class="profile-description">
-            {{
-              room.description ||
-              t(
-                "public.aRoomDescriptionWillBeAddedSoonKeyDetailsAndAvailableRates",
-              )
-            }}
-          </p>
-        </section>
-        <MediaGallery
-          :media="roomMedia"
+        <CatalogShowcase
           :title="room.title"
+          :subtitle="`${t('public.upTo')} ${room.capacity} ${t('public.guestsInResortProfilePage')} ${room.area} ${t('public.m')} ${room.beds}`"
+          :description="room.description"
+          :description-fallback="t('public.aRoomDescriptionWillBeAddedSoonKeyDetailsAndAvailableRates')"
+          :description-heading="t('public.aboutThisRoom')"
+          :description-after="room.descriptionAfter"
+          :media="roomMedia"
           fallback="/assets/room.jpg"
-        />
-        <section
-          v-if="room.descriptionAfter"
-          class="profile-section profile-introduction"
+          :amenities="room.amenities"
+          :whats-app="resort.staffWhatsApp"
+          :two-gis="resort.twoGisUrl"
         >
-          <h2>{{ t("common.catalogContent.moreAboutStay") }}</h2>
-          <p class="profile-description">{{ room.descriptionAfter }}</p>
-        </section>
+          <template #eyebrow>
+            <span class="eyebrow">{{ resort.name }} · {{ categoryNames[room.category] }} · № {{ room.number }}</span>
+          </template>
+          <template #aside>
+            <span class="profile-class">{{ categoryNames[room.category] }}</span>
+          </template>
+        </CatalogShowcase>
         <div v-if="success" class="booking-success" role="status">
           <span class="success-icon">✓</span>
           <div>
@@ -218,35 +200,6 @@ watch(() => route.params.id, load, { immediate: true });
         <div class="profile-columns">
           <div class="profile-content">
             <section class="profile-section">
-              <ul v-if="room.amenities?.length" class="amenity-tags">
-                <li v-for="amenity in room.amenities" :key="amenity">
-                  ✓ {{ amenity }}
-                </li>
-              </ul>
-              <div
-                class="profile-contact-links"
-                v-if="
-                  whatsAppUrl(resort.staffWhatsApp) ||
-                  twoGisUrl(resort.twoGisUrl)
-                "
-              >
-                <a
-                  v-if="whatsAppUrl(resort.staffWhatsApp)"
-                  :href="whatsAppUrl(resort.staffWhatsApp)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="secondary button-link"
-                  >{{ t("common.catalogContent.contactStaff") }}</a
-                >
-                <a
-                  v-if="twoGisUrl(resort.twoGisUrl)"
-                  :href="twoGisUrl(resort.twoGisUrl)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="secondary button-link"
-                  >{{ t("common.catalogContent.openTwoGis") }}</a
-                >
-              </div>
               <dl class="checkin-facts">
                 <div>
                   <dt>{{ t("public.checkin") }}</dt>

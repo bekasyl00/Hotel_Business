@@ -500,5 +500,39 @@
     "lastLogin": "Last sign-in",
     "email": "Sign-in email",
     "emailHelp": "An administrator can change this employee’s email. After saving, the employee signs in again with the new address; their profile and resorts stay linked."
+  },
+  "preview": {
+    "title": "Guest preview",
+    "hint": "click a block to edit it",
+    "untitled": "Untitled",
+    "noContacts": "No contacts yet",
+    "noDescriptionAfter": "No text below the gallery yet",
+    "noAmenities": "No amenities yet",
+    "roomContactsHint": "WhatsApp and 2GIS are set in the resort settings.",
+    "edit": {
+      "title": "Edit heading",
+      "description": "Edit description",
+      "media": "Edit photos",
+      "amenities": "Edit amenities",
+      "contacts": "Edit contacts"
+    },
+    "groups": {
+      "content": "Page content",
+      "title": "Heading",
+      "description": "Description",
+      "media": "Photos and video",
+      "amenities": "Amenities",
+      "contacts": "Contacts",
+      "operations": "Operational settings",
+      "placesAndCapacity": "Room, places and capacity",
+      "tariffs": "Price and seasonal rates"
+    },
+    "state": {
+      "clean": "No changes",
+      "dirty": "Unsaved changes",
+      "saving": "Saving…",
+      "error": "Not saved — check the errors",
+      "conflict": "Another staff member already changed this record. The workspace data has been refreshed: copy your edits, close the window and reopen the record."
+    }
   }
 }

@@ -61,4 +61,4 @@ def guest_owner(request):
 
 def version_check(item, data):
     if type(data.get("version")) is not int or data["version"] != item.version:
-        raise Problem("Запись уже изменена. Обновите данные и повторите.", 409)
+        raise Problem("Запись уже изменена. Обновите данные и повторите.", 409, "version_conflict")

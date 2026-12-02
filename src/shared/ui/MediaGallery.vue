@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { Modal } from "@/shared/ui";
+import Modal from "./Modal.vue";
 const { t } = useI18n();
 const props = defineProps({
   media: { type: Array, default: () => [] },

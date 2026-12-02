@@ -18,6 +18,16 @@ class CatalogContentTests(TestCase):
     def patch(self, path, data):
         return self.client.patch(path, data, format="json", HTTP_X_CSRFTOKEN=self.token)
 
+    def test_stale_version_has_machine_code_but_duplicate_number_does_not(self):
+        stale = self.patch(f"/api/rooms/{self.room.pk}", {"version": 0, "title": "Stale"})
+        self.assertEqual(stale.status_code, 409, stale.content)
+        self.assertEqual(stale.json()["code"], "version_conflict")
+        room = self.client.get("/api/workspace").json()["rooms"][0]
+        duplicate = {key: value for key, value in room.items() if key not in {"id", "version"}}
+        created = self.client.post("/api/rooms", duplicate, format="json", HTTP_X_CSRFTOKEN=self.token)
+        self.assertEqual(created.status_code, 409, created.content)
+        self.assertNotIn("code", created.json())
+
     def test_owned_content_roundtrip_public_and_clear_without_losing_media(self):
         media = [{"kind": "image", "url": "/assets/resort.jpg", "alt": "Example"}]
         self.resort.media = media
