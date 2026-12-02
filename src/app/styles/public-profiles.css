@@ -1810,3 +1810,63 @@
   max-width: 100%;
   font-size: .9rem;
 }
+
+.resort-heading-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+.resort-heading-actions .profile-rating {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.resort-heading-actions .share-link {
+  position: relative;
+}
+.resort-heading-actions .share-link button {
+  min-height: 44px;
+  padding: 7px 13px;
+  font-size: 13px;
+}
+.resort-heading-actions .share-link [role="status"] {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1;
+  width: max-content;
+  max-width: 220px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: white;
+}
+.profile-section.profile-introduction {
+  margin-block: 0 20px;
+  padding-block: 8px 0;
+  border-bottom: 0;
+}
+.profile-introduction .profile-description {
+  max-width: 78ch;
+  margin-block: 0;
+}
+#reviews.profile-section {
+  border-bottom: 0;
+}
+.profile-section.resort-location {
+  padding-block-start: 20px;
+}
+.resort-location-address {
+  margin: 0;
+  font-weight: 600;
+}
+.resort-location .map-approximate {
+  margin: 4px 0 0;
+}
+.resort-location .profile-contact-links {
+  margin-block: 12px 16px;
+}
+.resort-location .button-link {
+  min-height: 44px;
+  padding: 8px 14px;
+}

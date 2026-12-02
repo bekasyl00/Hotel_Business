@@ -190,7 +190,17 @@ watch(expanded, () => video.value?.pause());
 .media-main {
   touch-action: pan-y;
 }
-.media-main > img {
+.media-main > :deep(picture) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.media-main > :deep(picture > img),
+.media-main > :deep(img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   cursor: zoom-in;
 }
 .gallery-arrow,

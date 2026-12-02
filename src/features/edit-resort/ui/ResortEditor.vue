@@ -15,7 +15,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["close", "saved", "conflict"]);
 const mediaBusy = ref(false),
-  active = ref(""),
+  active = ref("title"),
   formEl = ref(null);
 const form = reactive({
   media: [],
@@ -75,6 +75,18 @@ async function edit(block) {
   group?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   group?.querySelector("input,textarea,select")?.focus({ preventScroll: true });
 }
+let revealingInvalid = false;
+function revealInvalid(event) {
+  const block = event.target.closest("[data-block]")?.dataset.block;
+  if (!block || active.value === block || revealingInvalid) return;
+  event.preventDefault();
+  revealingInvalid = true;
+  active.value = block;
+  nextTick(() => {
+    event.target.reportValidity();
+    revealingInvalid = false;
+  });
+}
 async function submit() {
   if (mediaBusy.value) return;
   const payload = { ...form, amenities: amenityList.value };
@@ -86,6 +98,9 @@ async function submit() {
   // The workspace refreshes its stale copy so reopening the editor loads the current version.
   if (conflict.value) emit("conflict");
   await nextTick();
+  const invalidGroup = formEl.value?.querySelector("[data-block] .form-error")?.closest("[data-block]");
+  if (invalidGroup) active.value = invalidGroup.dataset.block;
+  await nextTick();
   if (error.value)
     formEl.value?.querySelector(".form-error")?.scrollIntoView({ block: "center", behavior: "smooth" });
 }
@@ -96,7 +111,7 @@ async function submit() {
     wide
     :busy="busy || mediaBusy"
     @close="close"
-    ><form ref="formEl" class="editor-form visual-editor" @submit.prevent="submit">
+    ><form ref="formEl" class="editor-form visual-editor resort-editor" @submit.prevent="submit" @invalid.capture="revealInvalid">
       <div class="visual-editor-layout">
         <section class="visual-editor-preview" :aria-label="t('staff.preview.title')">
           <p class="visual-editor-preview-label">
@@ -125,8 +140,16 @@ async function submit() {
           </div>
         </section>
         <div class="visual-editor-fields">
-          <h3>{{ t("staff.preview.groups.content") }}</h3>
-          <fieldset data-block="title" :class="['editor-group', { active: active === 'title' }]">
+          <div class="resort-editor-sections" role="group" :aria-label="t('staff.preview.groups.content')">
+            <button
+              v-for="block in ['title', 'description', 'media', 'amenities', 'contacts', 'operations']"
+              :key="block"
+              type="button"
+              :aria-pressed="active === block"
+              @click="active = block"
+            >{{ t(`staff.preview.groups.${block}`) }}</button>
+          </div>
+          <fieldset v-show="active === 'title'" data-block="title" class="editor-group">
             <legend>{{ t("staff.preview.groups.title") }}</legend>
             <div class="form-grid">
               <label class="span-2"
@@ -150,7 +173,7 @@ async function submit() {
               >
             </div>
           </fieldset>
-          <fieldset data-block="description" :class="['editor-group', { active: active === 'description' }]">
+          <fieldset v-show="active === 'description'" data-block="description" class="editor-group">
             <legend>{{ t("staff.preview.groups.description") }}</legend>
             <label
               >{{ t("staff.shortDescription") }}<input v-model="form.subtitle" maxlength="160" :placeholder="t('staff.subtitlePlaceholder')" />
@@ -171,19 +194,19 @@ async function submit() {
               <small v-if="fieldError('descriptionAfter')" class="form-error">{{ fieldError("descriptionAfter") }}</small>
             </label>
           </fieldset>
-          <fieldset data-block="media" :class="['editor-group', { active: active === 'media' }]">
+          <fieldset v-show="active === 'media'" data-block="media" class="editor-group">
             <legend>{{ t("staff.preview.groups.media") }}</legend>
             <MediaEditor v-model="form.media" :resort-id="item?.id" @busy="mediaBusy = $event" />
             <small v-if="fieldError('media')" class="form-error">{{ fieldError("media") }}</small>
           </fieldset>
-          <fieldset data-block="amenities" :class="['editor-group', { active: active === 'amenities' }]">
+          <fieldset v-show="active === 'amenities'" data-block="amenities" class="editor-group">
             <legend>{{ t("staff.preview.groups.amenities") }}</legend>
             <label
               >{{ t("staff.amenitiesLines") }}<textarea v-model="form.amenities" maxlength="1500" rows="3"></textarea>
               <small v-if="fieldError('amenities')" class="form-error">{{ fieldError("amenities") }}</small>
             </label>
           </fieldset>
-          <fieldset data-block="contacts" :class="['editor-group', { active: active === 'contacts' }]">
+          <fieldset v-show="active === 'contacts'" data-block="contacts" class="editor-group">
             <legend>{{ t("staff.preview.groups.contacts") }}</legend>
             <div class="form-grid">
               <label
@@ -227,8 +250,7 @@ async function submit() {
             </label>
           </fieldset>
 
-          <h3>{{ t("staff.preview.groups.operations") }}</h3>
-          <fieldset data-block="operations" class="editor-group">
+          <fieldset v-show="active === 'operations'" data-block="operations" class="editor-group">
             <legend>{{ t("staff.basicInformation") }}</legend>
             <div class="form-grid">
               <label v-if="session.isAdmin" class="span-2"

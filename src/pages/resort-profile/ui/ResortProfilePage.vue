@@ -172,13 +172,14 @@ watch(() => route.params.id, load, { immediate: true });
             <ResortChips :category="resort.category" :resort-class="resort.resortClass" />
           </template>
           <template #aside>
-          <ShareLink :path="`/resorts/${resort.id}`" :title="resort.name" />
-          <a v-if="rating" class="profile-rating" href="#reviews"
-            ><strong>★ {{ rating }}</strong
-            ><span>{{ t("public.reviews") }} {{ reviews.length }}</span></a
-          ><a v-else class="small" href="#reviews">{{
-            t("public.noReviewsYet")
-          }}</a>
+            <div class="resort-heading-actions">
+              <a v-if="rating" class="profile-rating" href="#reviews">
+                <strong>★ {{ rating }}</strong>
+                <span>{{ t("public.reviews") }} {{ reviews.length }}</span>
+              </a>
+              <a v-else class="small" href="#reviews">{{ t("public.noReviewsYet") }}</a>
+              <ShareLink :path="`/resorts/${resort.id}`" :title="resort.name" />
+            </div>
           </template>
         </CatalogShowcase>
         <nav
@@ -406,10 +407,13 @@ watch(() => route.params.id, load, { immediate: true });
                 </div>
               </article>
             </section>
-            <section id="location" ref="locationSection" class="profile-section">
+            <section id="location" ref="locationSection" class="profile-section resort-location">
               <h2>{{ t("public.location") }}</h2>
+              <p class="resort-location-address">{{ resort.address }}</p>
+              <p v-if="!resort.locationVerified" class="field-help map-approximate">
+                {{ t("common.map.approximate") }}
+              </p>
               <div class="profile-contact-links">
-                <p class="field-help">{{ resort.address }}</p>
                 <a
                   v-if="twoGisRouteUrl(resort)"
                   :href="twoGisRouteUrl(resort)"
@@ -424,9 +428,6 @@ watch(() => route.params.id, load, { immediate: true });
                   rel="noopener noreferrer"
                 >{{ t(twoGisUrl(resort.twoGisUrl) ? "common.catalogContent.openTwoGis" : "public.findTwoGis") }}</a>
               </div>
-              <p v-if="!resort.locationVerified" class="field-help map-approximate">
-                {{ t("common.map.approximate") }}
-              </p>
               <div class="profile-location">
                 <GeoMap v-if="mapNear" :points="point" :selected="resort.id" :lat="resort.lat" :lng="resort.lng" />
               </div>

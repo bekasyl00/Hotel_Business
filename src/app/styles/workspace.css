@@ -1528,3 +1528,46 @@ tbody tr:last-child td {
     max-height: none;
   }
 }
+
+.resort-editor .visual-editor-layout {
+  gap: 18px;
+}
+.resort-editor-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.resort-editor-sections button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.resort-editor-sections button[aria-pressed="true"] {
+  border-color: var(--green);
+  background: #edf0e3;
+  color: var(--green);
+  font-weight: 700;
+}
+.resort-editor .catalog-block:hover,
+.resort-editor .catalog-block.active {
+  outline-color: #97a88d;
+  outline-style: solid;
+  outline-width: 1px;
+}
+.resort-editor .showcase-edit {
+  top: 6px;
+}
+.resort-editor .editor-group {
+  margin: 0;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .resort-editor .visual-editor-preview {
+    max-height: min(38dvh, 320px);
+  }
+}
