@@ -110,6 +110,7 @@ class ResortSerializer(serializers.ModelSerializer):
     reviewRating = serializers.SerializerMethodField()
     lat = serializers.FloatField(min_value=-90, max_value=90)
     lng = serializers.FloatField(min_value=-180, max_value=180)
+    locationVerified = serializers.BooleanField(source="location_verified", required=False)
     description = serializers.CharField(max_length=3000, allow_blank=True, required=False)
     descriptionAfter = serializers.CharField(
         source="description_after", max_length=5000, allow_blank=True, required=False
@@ -171,6 +172,13 @@ class ResortSerializer(serializers.ModelSerializer):
         for key in ("lat", "lng"):
             if key in data and not math.isfinite(data[key]):
                 raise serializers.ValidationError({key: "Укажите конечное число."})
+        # A moved point is approximate again unless the same save confirms the new position.
+        if (
+            self.instance is not None
+            and "location_verified" not in data
+            and any(key in data and data[key] != getattr(self.instance, key) for key in ("lat", "lng"))
+        ):
+            data["location_verified"] = False
         return data
 
     class Meta:
@@ -189,6 +197,7 @@ class ResortSerializer(serializers.ModelSerializer):
             "feature",
             "lat",
             "lng",
+            "locationVerified",
             "rating",
             "reviewCount",
             "reviewRating",

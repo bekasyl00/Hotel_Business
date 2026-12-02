@@ -585,5 +585,14 @@
   },
   "unsaved": {
     "discard": "You have unsaved changes. Close without saving?"
+  },
+  "map": {
+    "toggle3d": "3D buildings",
+    "unavailable": "The map did not load: no WebGL or no connection to the map server. Addresses and route links are still available.",
+    "retry": "Try again",
+    "openResort": "Open sanatorium",
+    "route": "Get directions",
+    "approximate": "The map point is approximate — check the address before you travel.",
+    "approximateShort": "approximate"
   }
 }

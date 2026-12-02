@@ -1119,6 +1119,12 @@ export function createDemoTransport({
         fields.staffWhatsApp = "+" + fields.staffWhatsApp.replace(/^\+/, "");
       if (fields.twoGisUrl && !twoGisUrl(fields.twoGisUrl))
         fail("Укажите HTTPS-ссылку на 2gis.kz или 2gis.com.");
+      // Same rule as the server: a moved point is approximate until the same save confirms it.
+      const moved = !item || fields.lat !== item.lat || fields.lng !== item.lng;
+      fields.locationVerified =
+        payload.locationVerified === undefined
+          ? !moved && Boolean(item?.locationVerified)
+          : Boolean(payload.locationVerified);
       if (!/^([01]\d|2[0-3]):[0-5]\d(:00)?$/.test(fields.checkInTime))
         fail("Укажите корректное время заезда.");
       if (

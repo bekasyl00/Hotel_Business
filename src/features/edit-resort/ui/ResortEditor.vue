@@ -1,11 +1,11 @@
 <script setup>
 import { useI18n } from "vue-i18n";
-import { computed, nextTick, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref, watch } from "vue";
 import { Modal, GeoMap, MediaEditor } from "@/shared/ui";
 import { useEditor } from "@/shared/api/use-editor.js";
 import { useSessionStore } from "@/entities/session";
 import { CatalogShowcase, ResortChips } from "@/entities/resort";
-import { catalogMedia } from "@/shared/lib";
+import { catalogMedia, twoGisPointUrl } from "@/shared/lib";
 import { useUnsaved } from "@/shared/lib/use-unsaved.js";
 const session = useSessionStore();
 const { t } = useI18n();
@@ -37,12 +37,18 @@ const form = reactive({
   feature: t("staff.rest"),
   lat: 41.385,
   lng: 69.061,
+  locationVerified: false,
   status: "draft",
   ...props.item,
   media: JSON.parse(JSON.stringify(props.item?.media || [])),
   amenities: (props.item?.amenities || []).join("\n"),
 });
 const { busy, error, fields, conflict, save } = useEditor("resorts", props.item, emit);
+// A moved marker has to be checked again before guests see it as exact.
+watch(
+  () => [form.lat, form.lng],
+  () => (form.locationVerified = false),
+);
 const { dirty, confirmLeave } = useUnsaved(() => form);
 const amenityList = computed(() =>
   form.amenities.split("\n").map((v) => v.trim()).filter(Boolean),
@@ -127,12 +133,6 @@ async function submit() {
                 >{{ t("staff.name") }}<input v-model="form.name" required maxlength="100" :placeholder="t('staff.resortNamePlaceholder')" />
                 <small v-if="fieldError('name')" class="form-error">{{ fieldError("name") }}</small></label
               ><label
-                >{{ t("staff.city") }}<input v-model="form.city" required maxlength="80" />
-                <small v-if="fieldError('city')" class="form-error">{{ fieldError("city") }}</small></label
-              ><label
-                >{{ t("staff.address") }}<input v-model="form.address" required maxlength="200" :placeholder="t('staff.addressPlaceholder')" />
-                <small v-if="fieldError('address')" class="form-error">{{ fieldError("address") }}</small></label
-              ><label
                 >{{ t("staff.category")
                 }}<select v-model="form.category">
                   <option value="wellness">{{ t("staff.wellness") }}</option>
@@ -185,16 +185,45 @@ async function submit() {
           </fieldset>
           <fieldset data-block="contacts" :class="['editor-group', { active: active === 'contacts' }]">
             <legend>{{ t("staff.preview.groups.contacts") }}</legend>
+            <div class="form-grid">
+              <label
+                >{{ t("staff.city") }}<input v-model="form.city" required maxlength="80" />
+                <small v-if="fieldError('city')" class="form-error">{{ fieldError("city") }}</small></label
+              ><label
+                >{{ t("staff.address") }}<input v-model="form.address" required maxlength="200" :placeholder="t('staff.addressPlaceholder')" />
+                <small v-if="fieldError('address')" class="form-error">{{ fieldError("address") }}</small></label
+              >
+            </div>
+            <GeoMap editable :lat="Number(form.lat)" :lng="Number(form.lng)" @location="Object.assign(form, $event)" />
+            <div class="form-grid">
+              <label
+                >{{ t("staff.latitude") }}<input v-model.number="form.lat" type="number" step="any" min="-90" max="90" required
+              /></label>
+              <label
+                >{{ t("staff.longitude") }}<input v-model.number="form.lng" type="number" step="any" min="-180" max="180" required
+              /></label>
+            </div>
+            <small v-if="fieldError('lat', 'lng')" class="form-error">{{ fieldError("lat", "lng") }}</small>
+            <label class="consent"
+              ><input v-model="form.locationVerified" type="checkbox" />{{ t("staff.map.verified") }}</label
+            >
+            <p class="field-help">
+              {{ t("staff.map.verifiedHelp") }}
+              <a v-if="twoGisPointUrl(form)" :href="twoGisPointUrl(form)" target="_blank" rel="noopener noreferrer">{{
+                t("staff.map.checkTwoGis")
+              }}</a>
+            </p>
+            <small v-if="fieldError('locationVerified')" class="form-error">{{ fieldError("locationVerified") }}</small>
+            <label
+              >{{ t("common.catalogContent.twoGisUrl") }}
+              <input v-model="form.twoGisUrl" type="url" maxlength="1000" placeholder="https://2gis.kz/…" />
+              <small v-if="fieldError('twoGisUrl')" class="form-error">{{ fieldError("twoGisUrl") }}</small>
+            </label>
             <label
               >{{ t("common.catalogContent.staffWhatsApp") }}
               <input v-model="form.staffWhatsApp" type="tel" inputmode="tel" maxlength="16" pattern="[+]?[1-9][0-9]{7,14}" placeholder="+77770000000" />
               <small>{{ t("common.catalogContent.optionalPublicContact") }}</small>
               <small v-if="fieldError('staffWhatsApp')" class="form-error">{{ fieldError("staffWhatsApp") }}</small>
-            </label>
-            <label
-              >{{ t("common.catalogContent.twoGisUrl") }}
-              <input v-model="form.twoGisUrl" type="url" maxlength="1000" placeholder="https://2gis.kz/…" />
-              <small v-if="fieldError('twoGisUrl')" class="form-error">{{ fieldError("twoGisUrl") }}</small>
             </label>
           </fieldset>
 
@@ -236,19 +265,6 @@ async function submit() {
               >
             </div>
             <p class="field-help">{{ t("staff.publishHint") }}</p>
-          </fieldset>
-          <fieldset class="editor-group">
-            <legend>{{ t("staff.mapLocation") }}</legend>
-            <GeoMap editable :lat="Number(form.lat)" :lng="Number(form.lng)" @location="Object.assign(form, $event)" />
-            <div class="form-grid">
-              <label
-                >{{ t("staff.latitude") }}<input v-model.number="form.lat" type="number" step="any" min="-90" max="90" required
-              /></label>
-              <label
-                >{{ t("staff.longitude") }}<input v-model.number="form.lng" type="number" step="any" min="-180" max="180" required
-              /></label>
-            </div>
-            <small v-if="fieldError('lat', 'lng')" class="form-error">{{ fieldError("lat", "lng") }}</small>
           </fieldset>
         </div>
       </div>

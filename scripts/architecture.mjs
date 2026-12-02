@@ -36,7 +36,7 @@ const notes = {
   "features/review-form": "Отзыв по завершённой брони и загрузка фотографий.",
   "widgets/public-header": "Навигация гостя и категории каталога.",
   "widgets/media-gallery": "Галерея фотографий и видео профиля.",
-  "shared/ui": "Общие native dialog, карта Leaflet и редактор медиа.",
+  "shared/ui": "Общие native dialog, карта MapLibre и редактор медиа.",
   "shared/lib": "Форматирование дат, сумм и подписей.",
   "shared/config": "Режим demo/api и адрес API.",
 };

@@ -311,7 +311,6 @@
   "mainService": "Main service",
   "visibility": "Visibility",
   "publishHint": "Publishing requires at least one active room and rate. Save a new sanatorium as a draft first.",
-  "mapLocation": "Map location",
   "amenitiesLines": "Amenities, one per line",
   "saveResort": "Save sanatorium",
   "twinBeds": "Two single beds",
@@ -354,7 +353,7 @@
   "resortMap": "Sanatorium map",
   "loadingMap": "Loading map…",
   "showAllResorts": "Show all sanatoriums",
-  "placeMapMarker": "Click the map to place a marker",
+  "placeMapMarker": "Click the map or drag the marker",
   "close": "Close",
   "contextCount": "Rooms: {rooms} · Rates: {tariffs}",
   "roomsLink": "Rooms: {count} →",
@@ -522,7 +521,7 @@
       "description": "Description",
       "media": "Photos and video",
       "amenities": "Amenities",
-      "contacts": "Contacts",
+      "contacts": "Address, map and contacts",
       "operations": "Operational settings",
       "placesAndCapacity": "Room, places and capacity",
       "tariffs": "Price and seasonal rates"
@@ -534,5 +533,10 @@
       "error": "Not saved — check the errors",
       "conflict": "Another staff member already changed this record. The workspace data has been refreshed: copy your edits, close the window and reopen the record."
     }
+  },
+  "map": {
+    "verified": "Point checked: the marker is on the right building",
+    "verifiedHelp": "Guests see an unchecked point as approximate. Tick it again after moving the marker.",
+    "checkTwoGis": "Compare the point in 2GIS"
   }
 }

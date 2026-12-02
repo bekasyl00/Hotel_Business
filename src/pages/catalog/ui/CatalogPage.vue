@@ -10,44 +10,84 @@ import {
   nextTick,
 } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useResortStore } from "@/entities/resort";
+import { useResortStore, ResortMapCard } from "@/entities/resort";
 import { PublicHeader } from "@/widgets/public-header";
 import { GeoMap } from "@/shared/ui";
-import { catalogMedia, money, twoGisSearchUrl, twoGisUrl } from "@/shared/lib";
+import { catalogMedia, money, parseMapView, formatMapView } from "@/shared/lib";
 import { customerNightPrice, propertyToday } from "@/entities/booking";
 const catalog = useResortStore(),
   route = useRoute(),
   router = useRouter();
-const query = ref(""),
-  resortClass = ref("all"),
-  sort = ref("recommended"),
-  selected = ref(null),
+const text = (value, fallback) => (value ? String(value) : fallback);
+const query = ref(text(route.query.q, "")),
+  resortClass = ref(text(route.query.class, "all")),
+  sort = ref(text(route.query.sort, "recommended")),
+  category = ref(text(route.query.category, "all")),
+  selected = ref(text(route.query.resort, null)),
   loading = ref(true),
   error = ref("");
-const mapOpen = ref(false),
-  mapDialog = ref(null);
+const mapOpen = ref(route.query.map === "1"),
+  mapDialog = ref(null),
+  mapView = ref(parseMapView(route.query.at));
 let mapTrigger, previousOverflow;
+// Watchers also see the next route while this page unmounts; only the catalog route owns this state.
+const catalogPath = route.path;
+// The header categories and logo change the query from outside this page.
+watch(
+  () => route.query,
+  (next) => {
+    if (route.path !== catalogPath) return;
+    category.value = text(next.category, "all");
+    query.value = text(next.q, "");
+    resortClass.value = text(next.class, "all");
+    sort.value = text(next.sort, "recommended");
+  },
+);
+// Filters, the open map and its camera live in the URL, so Back from a resort page restores them.
+watch([query, resortClass, sort, category, selected, mapOpen, mapView], () => {
+  if (route.path !== catalogPath) return;
+  router
+    .replace({
+      query: {
+        ...route.query,
+        category: category.value === "all" ? undefined : category.value,
+        q: query.value || undefined,
+        class: resortClass.value === "all" ? undefined : resortClass.value,
+        sort: sort.value === "recommended" ? undefined : sort.value,
+        resort: selected.value || undefined,
+        map: mapOpen.value ? "1" : undefined,
+        at: mapOpen.value && mapView.value ? formatMapView(mapView.value) : undefined,
+      },
+    })
+    // Safari rate-limits history updates during long map sessions; the URL is only a convenience.
+    .catch(() => {});
+});
 function showMap(id = selected.value) {
   selected.value = id;
+  // A fresh camera focuses the chosen resort or shows them all.
+  mapView.value = null;
   mapTrigger = document.activeElement;
   mapOpen.value = true;
 }
-watch(mapOpen, async (open) => {
-  if (open) {
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    await nextTick();
-    if (mapOpen.value) mapDialog.value?.showModal();
-  } else {
-    document.body.style.overflow = previousOverflow || "";
-    await nextTick();
-    if (mapTrigger?.isConnected) mapTrigger.focus();
-  }
-});
+watch(
+  mapOpen,
+  async (open, wasOpen) => {
+    if (open) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      await nextTick();
+      if (mapOpen.value) mapDialog.value?.showModal();
+    } else if (wasOpen) {
+      document.body.style.overflow = previousOverflow || "";
+      await nextTick();
+      if (mapTrigger?.isConnected) mapTrigger.focus();
+    }
+  },
+  { immediate: true },
+);
 onBeforeUnmount(() => {
   if (mapOpen.value) document.body.style.overflow = previousOverflow || "";
 });
-const category = computed(() => String(route.query.category || "all"));
 const cover = (resort) =>
   catalogMedia(resort, "resort", t("public.illustrativeResortImage"))
     .find((entry) => entry.kind === "image");
@@ -89,6 +129,7 @@ const points = computed(() =>
   filtered.value.map((r) => ({
     ...r,
     label: r.price === null ? r.name : t("public.from", [money(r.price)]),
+    approximate: !r.locationVerified,
   })),
 );
 const chosen = computed(() =>
@@ -108,7 +149,7 @@ async function load() {
 function reset() {
   query.value = "";
   resortClass.value = "all";
-  router.replace({ path: "/" });
+  category.value = "all";
 }
 const storageChanged = (e) => {
   if (e.key === "tynys:workspace:v2") load();
@@ -311,8 +352,18 @@ onBeforeUnmount(() => window.removeEventListener("storage", storageChanged));
             <GeoMap
               :points="points"
               :selected="selected"
+              :view="mapView"
               @select="selected = $event"
-            />
+              @view="mapView = $event"
+            >
+              <template #fallback>
+                <ul class="geo-fallback-list">
+                  <li v-for="r in filtered" :key="r.id">
+                    <ResortMapCard :resort="r" />
+                  </li>
+                </ul>
+              </template>
+            </GeoMap>
             <div v-if="chosen" class="map-selection">
               <button
                 class="icon-button"
@@ -321,21 +372,7 @@ onBeforeUnmount(() => window.removeEventListener("storage", storageChanged));
               >
                 ×</button
               >
-              <h2>{{ chosen.name }}</h2>
-              <p>{{ chosen.city }} · {{ chosen.address }}</p>
-              <div class="map-selection-actions">
-                <RouterLink
-                class="primary button-link"
-                :to="`/resorts/${chosen.id}`"
-                >{{ t("public.viewResort") }}</RouterLink
-                >
-                <a
-                  :href="twoGisUrl(chosen.twoGisUrl) || twoGisSearchUrl(chosen)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="secondary button-link"
-                >{{ t(twoGisUrl(chosen.twoGisUrl) ? "common.catalogContent.openTwoGis" : "public.findTwoGis") }}</a>
-              </div>
+              <ResortMapCard :resort="chosen" />
             </div>
             <div v-else class="discovery-map-label">
               {{ t("public.selectAResortOnTheMap") }}

@@ -14,7 +14,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/entities/guest-account 'Исходный код'
   }
   entities_resort = module 'entities/resort' {
-    description 'Pinia: санатории, физические комнаты и тарифы.. Файлов: 4'
+    description 'Pinia: санатории, физические комнаты и тарифы.. Файлов: 5'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/entities/resort 'Исходный код'
   }
   entities_session = module 'entities/session' {
@@ -170,7 +170,7 @@ model {
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/native 'Исходный код'
   }
   shared_ui = module 'shared/ui' {
-    description 'Общие native dialog, карта Leaflet и редактор медиа.. Файлов: 8'
+    description 'Общие native dialog, карта MapLibre и редактор медиа.. Файлов: 8'
     link https://github.com/bekasyl00/Hotel_Business/tree/main/src/shared/ui 'Исходный код'
   }
   widgets_availability_calendar = module 'widgets/availability-calendar' {
@@ -426,6 +426,7 @@ model {
   shared_lib -> shared_i18n 'import'
   shared_ui -> shared_api 'import'
   shared_ui -> shared_config 'import'
+  shared_ui -> shared_lib 'import'
   shared_ui -> shared_i18n 'import'
   widgets_availability_calendar -> entities_booking 'import'
   widgets_availability_calendar -> shared_api 'import'

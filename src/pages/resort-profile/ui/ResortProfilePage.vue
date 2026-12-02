@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
-import { computed, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { PublicHeader } from "@/widgets/public-header";
 import { CatalogShowcase, ResortChips } from "@/entities/resort";
@@ -24,6 +24,7 @@ import {
   categoryNames,
   twoGisUrl,
   twoGisSearchUrl,
+  twoGisRouteUrl,
   catalogMedia,
 } from "@/shared/lib";
 const route = useRoute();
@@ -73,8 +74,28 @@ const rating = computed(() =>
     : null,
 );
 const point = computed(() =>
-  resort.value ? [{ ...resort.value, label: resort.value.name }] : [],
+  resort.value
+    ? [{ ...resort.value, label: resort.value.name, approximate: !resort.value.locationVerified }]
+    : [],
 );
+// The map library is about 1 MB, so it starts only when the location section is about to be seen.
+const locationSection = ref(null),
+  mapNear = ref(false);
+let mapObserver;
+watch(locationSection, (section) => {
+  mapObserver?.disconnect();
+  if (!section || mapNear.value) return;
+  mapObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      mapNear.value = true;
+      mapObserver.disconnect();
+    },
+    { rootMargin: "400px" },
+  );
+  mapObserver.observe(section);
+});
+onBeforeUnmount(() => mapObserver?.disconnect());
 let generation = 0;
 async function load() {
   const run = ++generation;
@@ -369,10 +390,17 @@ watch(() => route.params.id, load, { immediate: true });
                 </div>
               </article>
             </section>
-            <section id="location" class="profile-section">
+            <section id="location" ref="locationSection" class="profile-section">
               <h2>{{ t("public.location") }}</h2>
               <div class="profile-contact-links">
                 <p class="field-help">{{ resort.address }}</p>
+                <a
+                  v-if="twoGisRouteUrl(resort)"
+                  :href="twoGisRouteUrl(resort)"
+                  class="primary button-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >{{ t("common.map.route") }}</a>
                 <a
                   :href="twoGisUrl(resort.twoGisUrl) || twoGisSearchUrl(resort)"
                   class="secondary button-link"
@@ -380,11 +408,11 @@ watch(() => route.params.id, load, { immediate: true });
                   rel="noopener noreferrer"
                 >{{ t(twoGisUrl(resort.twoGisUrl) ? "common.catalogContent.openTwoGis" : "public.findTwoGis") }}</a>
               </div>
-              <p v-if="resort.media?.some((m) => m.url === '/assets/resort.jpg')" class="field-help">
-                {{ t("public.demoPropertyCoordinatesAreApproximate") }}
+              <p v-if="!resort.locationVerified" class="field-help map-approximate">
+                {{ t("common.map.approximate") }}
               </p>
               <div class="profile-location">
-                <GeoMap :points="point" :selected="resort.id" :lat="resort.lat" :lng="resort.lng" />
+                <GeoMap v-if="mapNear" :points="point" :selected="resort.id" :lat="resort.lat" :lng="resort.lng" />
               </div>
             </section>
           </div>

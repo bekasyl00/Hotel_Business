@@ -458,18 +458,33 @@ input[type="radio"] {
   background: #6b8b57;
   border-radius: 50%;
 }
-.map-reset {
+.geo-controls {
   position: absolute;
+  top: 12px;
   right: 12px;
-  bottom: 115px;
-  z-index: 400;
-  width: 36px;
-  height: 36px;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+}
+.geo-controls button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1px solid #ccc;
   border-radius: 6px;
-  font-size: 25px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--green-dark);
   box-shadow: var(--shadow);
   background: white;
+}
+.geo-controls .geo-3d {
+  font-size: 13px;
+  font-weight: 800;
+}
+.geo-controls .geo-3d[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
 }
 .map-legend {
   position: absolute;
@@ -509,6 +524,7 @@ input[type="radio"] {
   background: transparent;
 }
 .price-marker {
+  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -538,6 +554,10 @@ input[type="radio"] {
   border-right: 1px solid #dae3d6;
   border-bottom: 1px solid #dae3d6;
 }
+.price-marker.approximate {
+  border-style: dashed;
+  border-color: #b6a36a;
+}
 .price-marker.selected {
   background: var(--green);
   color: white;
@@ -549,11 +569,11 @@ input[type="radio"] {
 .price-marker.selected .marker-leaf {
   color: var(--lime);
 }
-.leaflet-control-attribution {
-  font-size: 9px !important;
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
 }
-.leaflet-container {
-  font-family: inherit !important;
+.maplibregl-map {
+  font-family: inherit;
 }
 .details-panel {
   position: absolute;

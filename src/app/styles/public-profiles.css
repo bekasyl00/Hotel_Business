@@ -260,7 +260,7 @@
   top: 7px;
   right: 7px;
 }
-.map-selection h2 {
+.map-selection h3 {
   padding-right: 18px;
   font-size: 22px;
 }
@@ -1224,7 +1224,7 @@
     right: 65px;
     padding: 16px;
   }
-  .map-selection h2 {
+  .map-selection h3 {
     font-size: 18px;
   }
   .map-selection .eyebrow {
@@ -1743,6 +1743,10 @@
 .floating-map-canvas .map-selection {
   z-index: 500;
 }
+/* Without a map the fallback list already carries every card. */
+.floating-map-canvas:has(.geo-fallback) :is(.discovery-map-label, .map-selection) {
+  display: none;
+}
 @media (max-width: 1050px) {
   .catalogue-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1770,7 +1774,8 @@
   }
   .floating-map-canvas .map-selection {
     left: 12px;
-    right: 12px;
+    /* Leaves the map attribution button visible. */
+    right: 48px;
     bottom: 20px;
   }
   .public-header-top {
@@ -1783,28 +1788,6 @@
 }
 .floating-map-dialog .primary.button-link {
   color: white;
-}
-
-.floating-map-dialog .leaflet-bottom.leaflet-right {
-  height: 100%;
-}
-.floating-map-dialog .leaflet-control-zoom {
-  position: absolute;
-  top: 12px;
-  right: 0;
-}
-.floating-map-dialog .leaflet-control-attribution {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-}
-.floating-map-dialog .map-reset {
-  top: 102px;
-  bottom: auto;
-}
-.floating-map-dialog .leaflet-control-attribution {
-  width: max-content;
-  max-width: calc(100vw - 16px);
 }
 .floating-map-dialog .map-selection {
   max-width: 420px;

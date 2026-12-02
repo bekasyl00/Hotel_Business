@@ -56,6 +56,8 @@ class Resort(Record):
     feature = models.CharField(max_length=100, blank=True)
     lat = models.FloatField()
     lng = models.FloatField()
+    # Set by staff after checking the marker against the building; otherwise guests see it as approximate.
+    location_verified = models.BooleanField(default=False)
     rating = models.FloatField(default=0)
     category = models.CharField(
         max_length=16,

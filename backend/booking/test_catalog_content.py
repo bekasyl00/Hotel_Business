@@ -72,6 +72,22 @@ class CatalogContentTests(TestCase):
         self.assertEqual(cleared.json()["description"], "Before gallery")
         self.assertEqual(cleared.json()["descriptionAfter"], "")
 
+    def test_location_is_approximate_until_staff_confirm_the_current_point(self):
+        self.assertFalse(Resort.objects.get(pk=self.resort.pk).location_verified)
+        confirmed = self.patch(
+            f"/api/resorts/{self.resort.pk}",
+            {"version": 1, "lat": 41.38401, "lng": 69.06012, "locationVerified": True},
+        )
+        self.assertEqual(confirmed.status_code, 200, confirmed.content)
+        self.assertTrue(confirmed.json()["locationVerified"])
+        renamed = self.patch(f"/api/resorts/{self.resort.pk}", {"version": 2, "name": "Renamed"})
+        self.assertTrue(renamed.json()["locationVerified"], "other edits keep the check")
+        moved = self.patch(f"/api/resorts/{self.resort.pk}", {"version": 3, "lat": 41.39})
+        self.assertEqual(moved.status_code, 200, moved.content)
+        self.assertFalse(moved.json()["locationVerified"], "a moved point needs a new check")
+        public = APIClient().get(f"/api/resorts/{self.resort.pk}").json()["resort"]
+        self.assertFalse(public["locationVerified"])
+
     def test_contact_validation_blocks_foreign_hosts_and_unsafe_urls(self):
         for value in [
             "http://2gis.kz/almaty",
