@@ -553,7 +553,9 @@ onBeforeUnmount(() => {
                     :placeholder="
                       section === 'history'
                         ? t('staff.searchAudit')
-                        : t('staff.searchSectionPlaceholder')
+                        : section === 'bookings'
+                          ? t('staff.searchBookings')
+                          : t('staff.searchSectionPlaceholder')
                     "
                     :aria-label="t('staff.searchSection')" /></label
                 ><label v-if="!['history', 'accounts'].includes(section)"
@@ -572,7 +574,11 @@ onBeforeUnmount(() => {
                         {{ t("staff.archived") }}
                       </option></template
                     ><template v-else-if="section === 'bookings'"
-                      ><option value="pending">{{ t("staff.pending") }}</option>
+                      ><option value="arrivalsToday">{{
+                        t("staff.arrivalsToday")
+                      }}</option>
+                      <option value="departuresToday">{{ t("staff.departuresToday") }}</option>
+                      <option value="pending">{{ t("staff.pending") }}</option>
                       <option value="rejected">
                         {{ t("staff.bookingRejected") }}
                       </option>

@@ -46,7 +46,7 @@ const emit = defineEmits(["focus", "pay", "cancel", "stay"]);
               <strong>{{ b.guestLabel }}</strong></button
             ><small v-if="b.guestPhone">{{ b.guestPhone }}</small
             ><small
-              >#{{ b.id.slice(0, 8) }} ·
+              >{{ b.reference || "#" + b.id.slice(0, 8) }} ·
               {{
                 b.source === "staff" ? t("staff.manual") : t("staff.website")
               }}</small

@@ -2,7 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as Vue from "vue";
-import { useWorkspaceFilters } from "../src/pages/workspace/model/use-workspace-filters.js";
+import { propertyToday } from "../src/entities/booking/model/occupancy.js";
+
+const useWorkspaceFilters = loadComposable("use-workspace-filters", {
+  "@/entities/booking": { propertyToday },
+});
 
 function loadComposable(name, dependencies) {
   const source = readFileSync(
@@ -128,6 +132,15 @@ test("workspace filters preserve resort, payment and actual stay state semantics
   );
   inputs.session.isAdmin = true;
   assert.equal(state.filteredAudit.value.length, 2);
+  const today = propertyToday();
+  Object.assign(inputs.bookings.items[0], { start: today, reference: "TYNYS-ABC" });
+  inputs.bookings.items[1].end = today;
+  inputs.status.value = "arrivalsToday";
+  inputs.query.value = " tynys-abc ";
+  assert.deepEqual(state.filteredBookings.value.map(row => row.id), ["paid"]);
+  inputs.query.value = "";
+  inputs.status.value = "departuresToday";
+  assert.deepEqual(state.filteredBookings.value.map(row => row.id), ["departed"]);
   inputs.selected.value = "b";
   assert.equal(state.filteredBookings.value.length, 0);
 });

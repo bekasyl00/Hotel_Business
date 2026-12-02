@@ -1,5 +1,7 @@
 import { computed } from "vue";
 
+import { propertyToday } from "@/entities/booking";
+
 export function useWorkspaceFilters({
   catalog,
   bookings,
@@ -29,7 +31,7 @@ export function useWorkspaceFilters({
       .filter((v) => typeof v === "string")
       .join(" ")
       .toLocaleLowerCase()
-      .includes(query.value.toLocaleLowerCase());
+      .includes(query.value.trim().toLocaleLowerCase());
   const filteredResorts = computed(() =>
     catalog.resorts
       .filter(matches)
@@ -40,25 +42,18 @@ export function useWorkspaceFilters({
       .filter(matches)
       .filter((r) => status.value === "all" || r.status === status.value),
   );
-  const filteredBookings = computed(() =>
-    scopedBookings.value
-      .filter(matches)
-      .filter(
-        (r) =>
-          status.value === "all" ||
-          (status.value === "paid"
-            ? r.status === "confirmed" &&
-              r.payment?.status === "paid" &&
-              r.stayStatus !== "checked_out"
-            : status.value === "in_house"
-              ? r.stayStatus === "in_house" && r.payment?.status === "paid"
-              : status.value === "checked_out"
-                ? r.stayStatus === "checked_out"
-                : r.status === status.value),
-      )
-      .slice()
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-  );
+  const filteredBookings = computed(() => {
+    const filter = status.value;
+    const dateField = { arrivalsToday: "start", departuresToday: "end" }[filter];
+    const today = dateField && propertyToday(current.value?.timeZone || "Asia/Almaty");
+    return scopedBookings.value.filter(matches).filter((booking) => {
+      if (dateField) return booking.status === "confirmed" && booking[dateField] === today;
+      if (filter === "paid") return booking.status === "confirmed" && booking.payment?.status === "paid" && booking.stayStatus !== "checked_out";
+      if (filter === "in_house") return booking.stayStatus === "in_house" && booking.payment?.status === "paid";
+      if (filter === "checked_out") return booking.stayStatus === "checked_out";
+      return filter === "all" || booking.status === filter;
+    }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  });
   const filteredAudit = computed(() =>
     audit.value.filter(
       (a) =>
