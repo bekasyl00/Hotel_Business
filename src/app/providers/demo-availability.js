@@ -217,8 +217,9 @@ export function demoAvailability(db, params, now = new Date()) {
       departureRooms,
       departurePlaces,
       bookable,
-      price: cheapest ? inclusive(cheapest.price) : null,
-      regularPrice: cheapest ? inclusive(cheapest.room.price) : null,
+      // Same contract as the server: the night price for the whole party.
+      price: cheapest ? inclusive(cheapest.price * guests) : null,
+      regularPrice: cheapest ? inclusive(cheapest.room.price * guests) : null,
       priceKind: !cheapest
         ? null
         : cheapest.period

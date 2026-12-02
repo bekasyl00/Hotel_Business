@@ -107,17 +107,17 @@ test("calendar prices use the cheapest available room and that same room's basel
   reserve("a", 12, 14);
   let current = day(get(), 12);
   assert.equal(current.availableRooms, 1);
-  assert.equal(current.price, 24200);
-  assert.equal(current.regularPrice, 33000);
+  assert.equal(current.price, 48400);
+  assert.equal(current.regularPrice, 66000);
   assert.equal(current.priceKind, "discount");
   assert.equal(current.hasPricePeriod, true);
   assert.equal(current.periodLabel, "Offer");
   current = day(get(), 14);
-  assert.equal(current.price, 17600);
-  assert.equal(current.regularPrice, 19800);
+  assert.equal(current.price, 35200);
+  assert.equal(current.regularPrice, 39600);
   assert.equal(current.periodLabel, "Winter");
   current = day(get({ roomId: "b" }), 14);
-  assert.equal(current.price, 33000);
+  assert.equal(current.price, 66000);
   assert.equal(current.priceKind, "regular");
   assert.equal(current.hasPricePeriod, false);
   assert.equal(current.periodLabel, "");
@@ -128,7 +128,7 @@ test("seasonal increases are not discounts; busy, past and departure-only cells 
   db.rooms[0].pricePeriods = [
     { start: "2027-01-11", end: "2027-01-13", price: 20000, label: "Peak" },
   ];
-  assert.equal(day(get(), 11).price, 22000);
+  assert.equal(day(get(), 11).price, 44000);
   assert.equal(day(get(), 11).priceKind, "seasonal");
   db.rooms[0].pricePeriods[0].price = 18000;
   assert.equal(day(get(), 11).priceKind, "seasonal");

@@ -2,7 +2,7 @@
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { PublicHeader } from "@/widgets/public-header";
 import { CatalogShowcase, ResortChips } from "@/entities/resort";
 import { AvailabilityCalendar } from "@/widgets/availability-calendar";
@@ -27,11 +27,12 @@ import {
   twoGisRouteUrl,
   catalogMedia,
 } from "@/shared/lib";
-const route = useRoute();
+const route = useRoute(),
+  router = useRouter();
 const data = ref(null),
   loading = ref(true),
   error = ref(""),
-  roomClass = ref("all");
+  roomClass = ref(["standard", "comfort", "suite"].includes(route.query.class) ? route.query.class : "all");
 const dates = reactive({
   start: String(route.query.start || dateAfter(7)),
   end: String(route.query.end || dateAfter(10)),
@@ -46,6 +47,22 @@ const {
   invalidate: invalidateAvailability,
 } = useAvailability(dates);
 const available = roomIds;
+// Chosen dates, guests and class stay in the URL, so Back from a room page and shared links keep them.
+const profilePath = route.path;
+watch([() => dates.start, () => dates.end, () => dates.guests, roomClass], () => {
+  if (route.path !== profilePath) return;
+  router
+    .replace({
+      query: {
+        ...route.query,
+        start: dates.start,
+        end: dates.end,
+        guests: String(dates.guests),
+        class: roomClass.value === "all" ? undefined : roomClass.value,
+      },
+    })
+    .catch(() => {});
+});
 const resort = computed(() => data.value?.resort);
 const resortMedia = computed(() =>
   resort.value ? catalogMedia(resort.value, "resort", t("public.illustrativeResortImage")) : [],
@@ -119,10 +136,8 @@ async function load() {
     if (run === generation) loading.value = false;
   }
 }
-const roomLink = (room) => ({
-  path: `/rooms/${room.id}`,
-  query: available.value === null ? {} : { ...dates },
-});
+// The room page checks availability itself, so the chosen dates always travel with the link.
+const roomLink = (room) => ({ path: `/rooms/${room.id}`, query: { ...dates } });
 watch(() => route.params.id, load, { immediate: true });
 </script>
 <template>
